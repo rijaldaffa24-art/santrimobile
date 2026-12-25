@@ -3,12 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>SANTRI Mobile - Cloud</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<title>SANTRI Mobile</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,Arial}
 body{background:#0f172a;color:#fff;min-height:100vh;padding-bottom:90px}
-.top{background:#16a34a;padding:16px 16px 12px;position:sticky;top:0;z-index:10}
+.top{background:#16a34a;padding:16px;position:sticky;top:0;z-index:10}
 .top h1{font-size:20px}.top p{font-size:12px;opacity:.9}
 .card{background:#1e293b;margin:12px;border-radius:16px;padding:14px}
 input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#fff;margin:6px 0;font-size:15px}
@@ -16,9 +15,9 @@ button{width:100%;padding:13px;border:0;border-radius:12px;font-weight:700;font-
 .btn-green{background:#22c55e;color:#fff}.btn-blue{background:#3b82f6;color:#fff}.btn-red{background:#ef4444;color:#fff}.btn-gold{background:#f59e0b;color:#000}.btn-gray{background:#334155;color:#fff}
 .row{display:flex;gap:8px}.row button{flex:1}
 .item{background:#0f172a;border:1px solid #334155;border-radius:12px;padding:12px;margin-top:10px}
-.item b{font-size:16px}.item small{color:#94a3b8;display:block;margin-top:4px;line-height:1.5}
+.item small{color:#94a3b8;display:block;margin-top:4px;line-height:1.5}
 .badge{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;background:#22c55e;color:#fff;margin-top:6px}
-.badge.red{background:#ef4444}.badge.gold{background:#f59e0b;color:#000}
+.badge.red{background:#ef4444}.badge.gold{background:#f59e0b;color:#000}.badge.blue{background:#3b82f6}
 .nav{position:fixed;bottom:0;left:0;right:0;background:#1e293b;display:flex;padding:8px;border-top:1px solid #334155;z-index:20}
 .nav button{background:transparent;color:#94a3b8;padding:8px;font-size:12px;margin:0}
 .nav button.active{color:#22c55e}
@@ -27,65 +26,81 @@ button{width:100%;padding:13px;border:0;border-radius:12px;font-weight:700;font-
 .hidden{display:none!important}
 .center{text-align:center;padding:30px 16px}
 .logo{font-size:50px}
+.link{color:#22c55e;font-size:13px;margin-top:10px;display:block;text-align:center;cursor:pointer}
 </style>
 </head>
 <body>
-<div id="loginPage" class="center">
+
+<!-- ============ HALAMAN DAFTAR ADMIN PERTAMA ============ -->
+<div id="registerPage" class="center hidden">
+<div class="logo">🕌</div>
+<h1 style="font-size:24px;margin:10px 0 4px">SANTRI Mobile</h1>
+<p style="color:#94a3b8;margin-bottom:16px">Buat Akun Admin Pertama</p>
+<div class="card" style="text-align:left">
+<p><b>📝 Pendaftaran Admin</b></p>
+<p style="font-size:12px;color:#94a3b8;margin:6px 0">Ini hanya muncul 1x di awal. Setelah admin dibuat, halaman ini hilang.</p>
+<input id="rNama" placeholder="Nama Lengkap Kamu (cth: Ustadz Rijal)">
+<input id="rUser" placeholder="Buat Username (cth: rijal)">
+<input id="rPass" type="password" placeholder="Buat Password">
+<input id="rPass2" type="password" placeholder="Ulangi Password">
+<button class="btn-green" id="btnDaftarAdmin">DAFTAR JADI ADMIN →</button>
+</div>
+</div>
+
+<!-- ============ HALAMAN LOGIN ============ -->
+<div id="loginPage" class="center hidden">
 <div class="logo">🕌</div>
 <h1 style="font-size:26px;margin:10px 0 4px">SANTRI Mobile</h1>
-<p style="color:#94a3b8;margin-bottom:20px">Pondok Pesantren • Cloud Version</p>
+<p style="color:#94a3b8;margin-bottom:20px">Pondok Pesantren • Silahkan Login</p>
 <div class="card" style="text-align:left">
 <p style="margin-bottom:8px"><b>Login Pengurus</b></p>
-<input id="u" placeholder="Username" value="admin">
-<input id="p" type="password" placeholder="Password" value="1234">
-<button class="btn-green" onclick="login()">MASUK →</button>
-<p style="font-size:12px;color:#94a3b8;text-align:center;margin-top:10px">Default: admin / 1234</p>
+<input id="u" placeholder="Username">
+<input id="p" type="password" placeholder="Password">
+<button class="btn-green" id="btnMasuk">MASUK →</button>
+<p style="font-size:12px;color:#94a3b8;text-align:center;margin-top:10px">Lupa password? Minta Admin untuk reset di menu ATUR.</p>
 </div>
 </div>
 
-  <div id="app" class="hidden">
-<div class="top"><h1>🕌 SANTRI Mobile</h1><p id="cloudStatus">☁️ Menghubungkan ke Cloud...</p></div>
-
-<!-- DASHBOARD -->
+  <!-- ============ APLIKASI ============ -->
+<div id="app" class="hidden">
+<div class="top"><h1>🕌 SANTRI Mobile</h1><p id="welcomeText">Halo, Pengurus</p></div>
 <div id="page-home">
 <div class="card"><div class="stat"><div><b id="totSantri">0</b><span>Total Santri</span></div><div><b id="totLunas">0</b><span>Lunas SPP</span></div><div><b id="totTunggak">0</b><span>Belum Lunas</span></div></div></div>
-<div class="card"><b>📢 Info Hari Ini</b><p style="color:#cbd5e1;font-size:14px;margin-top:6px" id="infoHari">Selamat datang di SANTRI Mobile Cloud. Data tersimpan di Supabase, bisa dibuka di HP lain.</p></div>
 <div class="card"><b>⚡ Menu Cepat</b><div class="row"><button class="btn-green" onclick="showPage('santri')">+ Santri</button><button class="btn-blue" onclick="showPage('spp')">💰 SPP</button></div></div>
 </div>
-
-<!-- SANTRI -->
 <div id="page-santri" class="hidden">
 <div class="card"><b>➕ Tambah Santri</b>
 <input id="sNama" placeholder="Nama Lengkap Santri">
-<input id="sKelas" placeholder="Kelas / Kamar (cth: 7A / Kamar 3)">
+<input id="sKelas" placeholder="Kelas / Kamar">
 <input id="sOrtu" placeholder="Nama Orang Tua">
 <input id="sHp" placeholder="No HP Orang Tua">
 <button class="btn-green" onclick="tambahSantri()">SIMPAN SANTRI</button></div>
 <div class="card"><b>📋 Daftar Santri</b><input id="cariSantri" placeholder="🔍 Cari nama santri..." oninput="render()"><div id="listSantri"></div></div>
 </div>
-
-<!-- SPP -->
 <div id="page-spp" class="hidden">
 <div class="card"><b>💰 Bayar SPP</b>
 <select id="sppSantri"></select>
 <select id="sppBulan"><option>Januari</option><option>Februari</option><option>Maret</option><option>April</option><option>Mei</option><option>Juni</option><option>Juli</option><option>Agustus</option><option>September</option><option>Oktober</option><option>November</option><option>Desember</option></select>
-<input id="sppNominal" type="number" placeholder="Nominal (cth: 150000)" value="150000">
+<input id="sppNominal" type="number" placeholder="Nominal" value="150000">
 <button class="btn-green" onclick="bayarSPP()">✅ SIMPAN PEMBAYARAN</button></div>
 <div class="card"><b>🧾 Riwayat Pembayaran</b><div id="listSPP"></div></div>
 </div>
-
-<!-- ATUR -->
 <div id="page-atur" class="hidden">
-<div class="card"><b>⚙️ Pengaturan & Cloud</b>
-<p style="font-size:13px;color:#cbd5e1;line-height:1.6">1. Klik tombol hijau di bawah <b>SEKALI SAJA</b> untuk kirim data lama ke Cloud.<br>2. Setelah itu buka di HP lain, data akan sama.</p>
-<button class="btn-green" onclick="initCloud()">☁️ Init Data Awal ke Cloud</button>
-<button class="btn-blue" onclick="syncDariCloud()">🔄 Ambil Data dari Cloud</button>
+<div class="card"><b>👥 Kelola Pengguna - Khusus Admin</b>
+<p style="font-size:12px;color:#cbd5e1;line-height:1.6">Admin yang daftarin pengurus baru di sini. Admin yang atur username & password-nya. Pengurus lain tidak bisa daftar sendiri.</p>
+<input id="newNama" placeholder="Nama Pengurus Baru">
+<input id="newUser" placeholder="Buat Username Baru">
+<input id="newPass" placeholder="Buat Password Baru">
+<select id="newRole"><option value="pengurus">Pengurus Biasa</option><option value="admin">Admin</option></select>
+<button class="btn-green" onclick="tambahUser()">➕ DAFTARKAN PENGGUNA BARU</button>
+<div id="listUser"></div>
+</div>
+<div class="card"><b>⚙️ Pengaturan</b>
 <button class="btn-gold" onclick="exportData()">⬇️ Backup Data (Download)</button>
 <button class="btn-red" onclick="logout()">🚪 Logout</button>
-<p id="aturInfo" style="font-size:12px;color:#94a3b8;margin-top:10px"></p></div>
-<div class="card"><b>ℹ️ Tentang</b><p style="font-size:13px;color:#cbd5e1;margin-top:6px">SANTRI Mobile v2 Cloud<br>Supabase • GitHub Pages<br>Login: admin / 1234</p></div>
+<p style="font-size:11px;color:#94a3b8;margin-top:8px">Login sebagai: <span id="loginSebagai"></span></p>
 </div>
-
+</div>
 <div class="nav">
 <button id="n-home" class="active" onclick="showPage('home')">🏠<br>Home</button>
 <button id="n-santri" onclick="showPage('santri')">👳<br>Santri</button>
@@ -95,49 +110,123 @@ button{width:100%;padding:13px;border:0;border-radius:12px;font-weight:700;font-
 </div>
 
 <script>
-// ==== GANTI DENGAN KUNCI SUPABASE KAMU DI SINI ====
-const SUPABASE_URL = "https://YOUR-PROJECT.supabase.co";
-const SUPABASE_KEY = "YOUR-ANON-KEY";
-let supabaseClient = null;
-try{ if(SUPABASE_URL.includes("YOUR-PROJECT")==false){ supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } }catch(e){}
-
-let santri = JSON.parse(localStorage.getItem('santri_v2')||'[]');
-let spp = JSON.parse(localStorage.getItem('spp_v2')||'[]');
-
-function saveLocal(){ localStorage.setItem('santri_v2', JSON.stringify(santri)); localStorage.setItem('spp_v2', JSON.stringify(spp)); }
-function login(){
-  if(document.getElementById('u').value==='admin' && document.getElementById('p').value==='1234'){
-    document.getElementById('loginPage').classList.add('hidden');
-    document.getElementById('app').classList.remove('hidden');
-    render(); syncDariCloud(true);
-  } else alert('Username / Password salah! Coba admin / 1234');
+var users = JSON.parse(localStorage.getItem('users_v3')||'[]');
+var santri = JSON.parse(localStorage.getItem('santri_v2')||'[]');
+var spp = JSON.parse(localStorage.getItem('spp_v2')||'[]');
+var currentUser = null;
+function saveAll(){
+  localStorage.setItem('users_v3', JSON.stringify(users));
+  localStorage.setItem('santri_v2', JSON.stringify(santri));
+  localStorage.setItem('spp_v2', JSON.stringify(spp));
 }
+function cekHalamanAwal(){
+  if(users.length===0){
+    document.getElementById('registerPage').classList.remove('hidden');
+    document.getElementById('loginPage').classList.add('hidden');
+    document.getElementById('app').classList.add('hidden');
+  } else {
+    document.getElementById('registerPage').classList.add('hidden');
+    document.getElementById('loginPage').classList.remove('hidden');
+  }
+}
+document.getElementById('btnDaftarAdmin').addEventListener('click', function(){
+  var nama=document.getElementById('rNama').value.trim();
+  var user=document.getElementById('rUser').value.trim().toLowerCase();
+  var p1=document.getElementById('rPass').value;
+  var p2=document.getElementById('rPass2').value;
+  if(!nama || !user || !p1){ alert('Isi semua dulu! Nama, Username, Password wajib diisi!'); return; }
+  if(p1!==p2){ alert('Password tidak sama! Cek lagi Ulangi Password-nya!'); return; }
+  if(p1.length<4){ alert('Password minimal 4 karakter!'); return; }
+  users.push({id:Date.now(), nama:nama, username:user, password:p1, role:'admin'});
+  saveAll();
+  alert('Berhasil! Akun Admin "'+user+'" sudah dibuat! Sekarang silahkan LOGIN!');
+  cekHalamanAwal();
+});
+  document.getElementById('btnMasuk').addEventListener('click', function(){
+  var u=document.getElementById('u').value.trim().toLowerCase();
+  var p=document.getElementById('p').value;
+  var ketemu=null;
+  for(var i=0;i<users.length;i++){ if(users[i].username===u && users[i].password===p){ ketemu=users[i]; break; } }
+  if(!ketemu){ alert('Username / Password salah! Coba lagi, atau minta Admin reset!'); return; }
+  currentUser=ketemu;
+  document.getElementById('loginPage').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('welcomeText').innerText='Halo, '+ketemu.nama+' ('+ketemu.role+')';
+  document.getElementById('loginSebagai').innerText=ketemu.nama+' - '+ketemu.username;
+  render();
+});
 function logout(){ location.reload(); }
 function showPage(p){
-  ['home','santri','spp','atur'].forEach(x=>{
+  ['home','santri','spp','atur'].forEach(function(x){
     document.getElementById('page-'+x).classList.toggle('hidden', x!==p);
     document.getElementById('n-'+x).classList.toggle('active', x===p);
   });
 }
 function tambahSantri(){
-  let n=document.getElementById('sNama').value.trim();
-  if(!n) return alert('Isi nama santri dulu!');
+  var n=document.getElementById('sNama').value.trim();
+  if(!n){ alert('Isi nama santri dulu!'); return; }
   santri.push({id:Date.now(), nama:n, kelas:document.getElementById('sKelas').value, ortu:document.getElementById('sOrtu').value, hp:document.getElementById('sHp').value});
-  ['sNama','sKelas','sOrtu','sHp'].forEach(i=>document.getElementById(i).value='');
-  saveLocal(); render(); uploadKeCloud(); alert('Santri tersimpan!');
+  ['sNama','sKelas','sOrtu','sHp'].forEach(function(i){document.getElementById(i).value='';});
+  saveAll(); render(); alert('Santri tersimpan!');
 }
-function hapusSantri(id){ if(confirm('Hapus santri ini?')){ santri=santri.filter(s=>s.id!==id); spp=spp.filter(s=>s.santri_id!==id); saveLocal(); render(); uploadKeCloud(); } }
+function hapusSantri(id){ if(confirm('Hapus santri ini?')){ santri=santri.filter(function(s){return s.id!==id}); spp=spp.filter(function(s){return s.santri_id!==id}); saveAll(); render(); } }
 function bayarSPP(){
-  let sid=document.getElementById('sppSantri').value;
-  if(!sid) return alert('Belum ada santri! Tambah santri dulu.');
+  var sid=document.getElementById('sppSantri').value;
+  if(!sid){ alert('Belum ada santri! Tambah santri dulu.'); return; }
   spp.push({id:Date.now(), santri_id:Number(sid), bulan:document.getElementById('sppBulan').value, nominal:Number(document.getElementById('sppNominal').value||0), tanggal:new Date().toLocaleDateString('id-ID')});
-  saveLocal(); render(); uploadKeCloud(); alert('Pembayaran tersimpan!');
+  saveAll(); render(); alert('Pembayaran tersimpan!');
 }
-function hapusSPP(id){ if(confirm('Hapus pembayaran ini?')){ spp=spp.filter(s=>s.id!==id); saveLocal(); render(); uploadKeCloud(); } }
-
-async function uploadKeCloud(){
-  if(!supabaseClient) return;
-  try{
-        await supabaseClient.from('santri_data').upsert([{id:1, data:{santri, spp}, updated_at:new Date().toISOString()}]);
-    document.getElementById('cloudStatus').innerText='☁️ Tersimpan di Cloud ✓';
-    }catch(e){ document.getElementById('cloudStatus').innerText='⚠️ Cloud belum terhubung - data ters
+function hapusSPP(id){ if(confirm('Hapus pembayaran ini?')){ spp=spp.filter(function(s){return s.id!==id}); saveAll(); render(); } }
+function tambahUser(){
+  if(!currentUser || currentUser.role!=='admin'){ alert('Hanya Admin yang boleh daftarin pengguna baru!'); return; }
+  var nama=document.getElementById('newNama').value.trim();
+  var user=document.getElementById('newUser').value.trim().toLowerCase();
+  var pass=document.getElementById('newPass').value;
+  var role=document.getElementById('newRole').value;
+  if(!nama || !user || !pass){ alert('Isi Nama, Username, Password dulu!'); return; }
+  for(var i=0;i<users.length;i++){ if(users[i].username===user){ alert('Username "'+user+'" sudah dipakai! Ganti username lain!'); return; } }
+  users.push({id:Date.now(), nama:nama, username:user, password:pass, role:role});
+  ['newNama','newUser','newPass'].forEach(function(i){document.getElementById(i).value='';});
+  saveAll(); render(); alert('Berhasil! Pengguna "'+user+'" sudah didaftarkan! Password-nya: '+pass+' - Kasih tau ke orangnya!');
+}
+function resetPass(id){
+  var u=null; for(var i=0;i<users.length;i++){ if(users[i].id===id) u=users[i]; }
+  if(!u) return;
+  var baru=prompt('Buat password baru untuk '+u.nama+' ('+u.username+') :', '');
+  if(!baru) return;
+  u.password=baru; saveAll(); render(); alert('Password berhasil diubah jadi: '+baru);
+}
+function hapusUser(id){
+  if(users.length<=1){ alert('Tidak bisa hapus! Harus ada minimal 1 pengguna!'); return; }
+  if(currentUser && currentUser.id===id){ alert('Tidak bisa hapus akun sendiri yang sedang login!'); return; }
+  if(confirm('Hapus pengguna ini?')){ users=users.filter(function(u){return u.id!==id}); saveAll(); render(); }
+}
+function exportData(){
+  var blob=new Blob([JSON.stringify({users:users, santri:santri, spp:spp},null,2)],{type:'application/json'});
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='backup-santri.json'; a.click();
+}
+function render(){
+  var cari=(document.getElementById('cariSantri') ? document.getElementById('cariSantri').value : '').toLowerCase();
+  document.getElementById('totSantri').innerText=santri.length;
+  var lunas=new Set(spp.map(function(s){return s.santri_id})).size;
+  document.getElementById('totLunas').innerText=lunas;
+  document.getElementById('totTunggak').innerText=Math.max(0,santri.length-lunas);
+  var sel=document.getElementById('sppSantri');
+  sel.innerHTML=santri.map(function(s){return '<option value="'+s.id+'">'+s.nama+' - '+(s.kelas||'')+'</option>'}).join('')||'<option value="">Belum ada santri</option>';
+  document.getElementById('listSantri').innerHTML=santri.filter(function(s){return s.nama.toLowerCase().indexOf(cari)>-1}).map(function(s){
+    var sudah=spp.some(function(x){return x.santri_id===s.id});
+    return '<div class="item"><b>'+s.nama+'</b><small>Kelas: '+(s.kelas||'-')+'<br>Ortu: '+(s.ortu||'-')+' - HP: '+(s.hp||'-')+'</small><span class="badge '+(sudah?'':'red')+'">'+(sudah?'Sudah Bayar':'Belum Bayar')+'</span><br><button class="btn-red" style="padding:8px;font-size:13px" onclick="hapusSantri('+s.id+')">Hapus</button></div>';
+  }).join('')||'<p style="color:#94a3b8;font-size:13px;margin-top:8px">Belum ada santri</p>';
+  document.getElementById('listSPP').innerHTML=spp.slice().reverse().map(function(p){
+    var s=santri.find(function(x){return x.id===p.santri_id});
+    return '<div class="item"><b>'+(s?s.nama:'Santri terhapus')+'</b><small>'+p.bulan+' - Rp '+Number(p.nominal).toLocaleString('id-ID')+' - '+p.tanggal+'</small><button class="btn-red" style="padding:8px;font-size:13px" onclick="hapusSPP('+p.id+')">Hapus</button></div>';
+  }).join('')||'<p style="color:#94a3b8;font-size:13px;margin-top:8px">Belum ada pembayaran</p>';
+  document.getElementById('listUser').innerHTML=users.map(function(u){
+    return '<div class="item"><b>'+u.nama+'</b><small>Username: '+u.username+'</small><span class="badge '+(u.role==='admin'?'gold':'blue')+'">'+u.role+'</span><br><div class="row"><button class="btn-gold" style="padding:8px;font-size:12px" onclick="resetPass('+u.id+')">Reset Password</button><button class="btn-red" style="padding:8px;font-size:12px" onclick="hapusUser('+u.id+')">Hapus</button></div></div>';
+  }).join('');
+}
+cekHalamanAwal();
+render();
+</script>
+</body>
+</html>
