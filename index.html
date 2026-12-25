@@ -64,7 +64,7 @@ button{width:100%;padding:13px;border:0;border-radius:12px;font-weight:700;font-
 <div style="font-size:60px;margin:20px 0">🕌</div>
 <h2 style="color:#0A2A5E">Selamat Datang</h2><p style="color:#64748b;margin:8px 0 16px"><span id="syncStatus">Menghubungkan ke Server...</span><br>Semua HP tersinkron otomatis!</p>
 <button class="btn-navy" onclick="bukaAplikasi()">▶️ MULAI - BUKA APLIKASI</button>
-<div class="card" style="text-align:left;margin-top:14px;background:#FFFBEA;border:1px solid #FFD700"><b>🔑 Akun Admin Darurat</b><p style="font-size:13px;color:#64748b;line-height:1.8">NIS: <b>admin</b><br>Password: <b>admin123</b><br>Bisa login dari HP mana aja!</p></div>
+<div class="card" style="text-align:left;margin-top:14px;background:#FFFBEA;border:1px solid #FFD700"><b>🔑 Akun Admin Darurat</b><p style="font-size:13px;color:#64748b;line-height:1.8">NIS: <b>admin</b><br>Password: <b>admin123</b></p></div>
 </div>
 
 <div id="registerPage" class="center hidden">
@@ -218,19 +218,27 @@ button{width:100%;padding:13px;border:0;border-radius:12px;font-weight:700;font-
 <button class="btn-navy" onclick="document.getElementById('selesaiPage').classList.add('hidden');document.getElementById('mulaiPage').classList.remove('hidden');">🔄 Kembali ke Mulai</button>
 </div>
 
-<script>
-// ===== CONFIG KAMU - UDAH DITEMPEL! =====
+  <script>
 const firebaseConfig = {
   apiKey: "AIzaSyA-pKtnAVofetB7vCCvAmUo7ImoETI6bB0",
   authDomain: "absensi-santri-f1b91.firebaseapp.com",
-  databaseURL: "https://absensi-santri-f1b91-default-rtdb.firebaseio.com",
+  databaseURL: "https://absensi-santri-f1b91-default-rtdb.firebaseio.com/",
   projectId: "absensi-santri-f1b91",
   storageBucket: "absensi-santri-f1b91.firebasestorage.app",
   messagingSenderId: "776318487753",
   appId: "1:776318487753:web:f0bc974603157b2f47d118"
 };
 var dbRef=null;
-try{ firebase.initializeApp(firebaseConfig); dbRef=firebase.database().ref('almarhamah'); document.getElementById('syncStatus').innerText='Terhubung ke Server Firebase ✅'; }catch(e){ document.getElementById('syncStatus').innerText='Mode Offline - Cek Config!'; }
+try{
+  firebase.initializeApp(firebaseConfig);
+  // FIX: Pakai nama folder yang sama kayak di Firebase kamu!
+  dbRef=firebase.database().ref('pondok_darul_marhamah');
+  firebase.database().ref('.info/connected').on('value',function(s){
+    var el=document.getElementById('syncStatus');
+    if(s.val()===true){ if(el) el.innerText='Terhubung ke Server Firebase ✅'; var el2=document.getElementById('syncStatus2'); if(el2) el2.innerText='Tersinkron Online ✅'; }
+    else { if(el) el.innerText='Menghubungkan ke Server...'; }
+  });
+}catch(e){ var el=document.getElementById('syncStatus'); if(el) el.innerText='Gagal: '+e.message; }
 
 var users=JSON.parse(localStorage.getItem('users_v3')||'[]');
 var santri=JSON.parse(localStorage.getItem('santri_v2')||'[]');
@@ -252,6 +260,7 @@ if(dbRef){
     if(d.users) users=d.users; if(d.santri) santri=d.santri; if(d.spp) spp=d.spp; if(d.absen) absen=d.absen; if(d.nilai) nilai=d.nilai; if(d.jadwal) jadwal=d.jadwal; if(d.pengajuan) pengajuan=d.pengajuan; if(d.infos) infos=d.infos;
     localStorage.setItem('users_v3',JSON.stringify(users));localStorage.setItem('santri_v2',JSON.stringify(santri));localStorage.setItem('spp_v2',JSON.stringify(spp));localStorage.setItem('absen_v1',JSON.stringify(absen));localStorage.setItem('nilai_v1',JSON.stringify(nilai));localStorage.setItem('jadwal_v1',JSON.stringify(jadwal));localStorage.setItem('pengajuan_v1',JSON.stringify(pengajuan));localStorage.setItem('info_v1',JSON.stringify(infos));
     if(currentUser){ render(); }
+    var el=document.getElementById('syncStatus'); if(el) el.innerText='Terhubung ke Server Firebase ✅';
   });
 }
 function isAdmin(){return currentUser && currentUser.role==='admin';}
@@ -301,7 +310,7 @@ document.getElementById('btnDaftarAdmin').addEventListener('click',function(){
   if(users.some(function(u){return u.username===user})){alert('Username sudah dipakai!');return;}
   users.push({id:Date.now(),nama:nama,username:user,password:p1,role:'admin'}); saveAll(); alert('Berhasil! Admin '+user+' dibuat & SYNC ke semua HP!'); showLogin();
 });
-  document.getElementById('btnMasuk').addEventListener('click',function(){
+    document.getElementById('btnMasuk').addEventListener('click',function(){
   var u=document.getElementById('u').value.trim().toLowerCase(); var p=document.getElementById('p').value; var ketemu=null;
   for(var i=0;i<users.length;i++){if(users[i].username===u && users[i].password===p){ketemu=users[i];break;}}
   if(!ketemu){document.getElementById('loginError').classList.remove('hidden'); return;}
@@ -346,7 +355,7 @@ function tambahPengajuan(){var sid=Number(document.getElementById('pengSantri').
 function setPengajuan(id,status){if(!isAdmin()){alert('Hanya Admin yang bisa setujui!');return;} var p=pengajuan.find(function(x){return x.id===id}); if(p){p.status=status; saveAll(); render();}}
 function hapusPengajuan(id){if(confirm('Hapus?')){pengajuan=pengajuan.filter(function(p){return p.id!==id}); saveAll(); render();}}
 function tambahInfo(){if(!isGuruAdmin()){alert('Hanya Admin & Guru!');return;} var j=document.getElementById('infoJudul').value.trim(); if(!j){alert('Isi judul!');return;} infos.unshift({id:Date.now(),judul:j,tanggalAcara:document.getElementById('infoTanggal').value,isi:document.getElementById('infoIsi').value,tanggal:new Date().toLocaleDateString('id-ID')}); ['infoJudul','infoTanggal','infoIsi'].forEach(function(i){document.getElementById(i).value='';}); saveAll(); render(); alert('Pengumuman terkirim & SYNC ke semua HP!');}
-function hapusInfo(id){if(!isGuruAdmin()){alert('Hanya Admin & Guru!');return;} if(confirm('Hapus info?')){infos=infos.filter(function(x){return x.id!==id}); saveAll(); render();}
+function hapusInfo(id){if(!isGuruAdmin()){alert('Hanya Admin & Guru!');return;} if(confirm('Hapus info?')){infos=infos.filter(function(x){return x.id!==id}); saveAll(); render();}}
 function tambahUser(){
   if(!isAdmin()){alert('Hanya Admin!');return;}
   var nama=document.getElementById('newNama').value.trim(); var user=document.getElementById('newUser').value.trim().toLowerCase(); var pass=document.getElementById('newPass').value; var role=document.getElementById('newRole').value;
