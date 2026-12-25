@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>My Al Marhamah</title>
+<title>My Al Marhamah - SYNC</title>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,Arial}
 body{background:#f0f4ff;color:#0A2A5E;min-height:100vh;padding-bottom:90px}
@@ -58,72 +60,56 @@ button{width:100%;padding:13px;border:0;border-radius:12px;font-weight:700;font-
 <body>
 
   <div id="mulaiPage" class="center">
-<div class="logo-box"><h1>My <span>Al Marhamah</span></h1><p>Pondok Pesantren Al Marhamah • NU</p></div>
+<div class="logo-box"><h1>My <span>Al Marhamah</span></h1><p>Pondok Pesantren Al Marhamah • NU • SYNC ONLINE</p></div>
 <div style="font-size:60px;margin:20px 0">🕌</div>
-<h2 style="color:#0A2A5E">Selamat Datang</h2><p style="color:#64748b;margin:8px 0 16px">Mulai → Login → Beranda Utama</p>
+<h2 style="color:#0A2A5E">Selamat Datang</h2><p style="color:#64748b;margin:8px 0 16px"><span id="syncStatus">Menghubungkan ke Server...</span><br>Semua HP tersinkron otomatis!</p>
 <button class="btn-navy" onclick="bukaAplikasi()">▶️ MULAI - BUKA APLIKASI</button>
-<div class="card" style="text-align:left;margin-top:14px;background:#FFFBEA;border:1px solid #FFD700"><b>🔑 Akun Admin Darurat</b><p style="font-size:13px;color:#64748b;line-height:1.8">NIS: <b>admin</b><br>Password: <b>admin123</b></p></div>
+<div class="card" style="text-align:left;margin-top:14px;background:#FFFBEA;border:1px solid #FFD700"><b>🔑 Akun Admin Darurat</b><p style="font-size:13px;color:#64748b;line-height:1.8">NIS: <b>admin</b><br>Password: <b>admin123</b><br>Bisa login dari HP mana aja!</p></div>
 </div>
 
 <div id="registerPage" class="center hidden">
 <div class="logo-box"><h1>My <span>Al Marhamah</span></h1><p>Daftar Admin Pertama</p></div>
 <div class="card" style="text-align:left;margin-top:14px"><b>👑 Pendaftaran Admin</b>
-<input id="rNama" placeholder="Nama Lengkap Admin"><input id="rUser" placeholder="Buat NIS / Username, cth: admin"><input id="rPass" type="password" placeholder="Buat Password"><input id="rPass2" type="password" placeholder="Ulangi Password">
+<input id="rNama" placeholder="Nama Lengkap Admin"><input id="rUser" placeholder="Buat NIS / Username, cth: admin2"><input id="rPass" type="password" placeholder="Buat Password"><input id="rPass2" type="password" placeholder="Ulangi Password">
 <button class="btn-navy" id="btnDaftarAdmin">DAFTAR JADI ADMIN →</button>
 <button class="btn-gray" onclick="showLogin()">Sudah Punya Akun? Login →</button></div>
 </div>
 
 <div id="loginPage" class="center hidden">
-<div class="logo-box"><h1>My <span>Al Marhamah</span></h1><p>Halaman Login</p></div>
-<div class="card" style="text-align:left;margin-top:14px"><b>Login - Masukkan NIS & Password</b>
+<div class="logo-box"><h1>My <span>Al Marhamah</span></h1><p>Halaman Login • Online</p></div>
+<div class="card" style="text-align:left;margin-top:14px"><b>Login - NIS & Password</b><p style="font-size:11px;color:#16a34a">✅ Data tersinkron ke semua HP!</p>
 <div class="role-tabs" style="margin-top:10px">
 <button id="tab-admin" class="active" onclick="pilihRole('admin')">👑 Admin</button>
 <button id="tab-guru" onclick="pilihRole('guru')">👨‍🏫 Guru</button>
 <button id="tab-wali" onclick="pilihRole('wali')">👪 Wali</button>
 </div>
-<label style="font-size:12px;color:#64748b">NIS / Username</label>
-<input id="u" placeholder="Cth: admin / S001">
-<label style="font-size:12px;color:#64748b">Password</label>
-<input id="p" type="password" placeholder="Masukkan Password">
+<input id="u" placeholder="NIS / Username, cth: admin">
+<input id="p" type="password" placeholder="Password">
 <p id="loginError" class="hidden" style="background:#fee2e2;color:#dc2626;padding:10px;border-radius:10px;font-size:13px;font-weight:700;margin-top:8px;text-align:center">⚠️ NIS atau Password Salah!</p>
 <button class="btn-navy" id="btnMasuk">MASUK →</button>
 <button class="btn-gray" onclick="bukaReset()">🔑 Lupa Password? Reset Password →</button>
-<button class="btn-gold" onclick="pakaiAdminDarurat()">⚡ Masuk Pakai Admin Darurat (admin / admin123)</button>
+<button class="btn-gold" onclick="pakaiAdminDarurat()">⚡ Masuk Pakai Admin Darurat</button>
 </div>
 </div>
 
-<!-- HALAMAN RESET PASSWORD - BARU! -->
 <div id="resetPage" class="center hidden">
 <div class="logo-box"><h1>My <span>Al Marhamah</span></h1><p>Reset Password</p></div>
 <div class="card" style="text-align:left;margin-top:14px">
 <b>🔑 Reset Password</b>
-<p style="font-size:12px;color:#64748b;margin:6px 0;line-height:1.6">1. Kalau <b>SUDAH TERDAFTAR</b> → Masukkan NIS + Password Lama → Buat Password Baru<br>2. Kalau <b>BELUM TERDAFTAR</b> → Akan muncul "Belum Terdaftar" → Daftar Baru</p>
-
-<label style="font-size:12px;color:#64748b">NIS / Username Kamu</label>
-<input id="resetNIS" placeholder="Cth: admin / guru_ahmad / S001" oninput="cekAkunReset()">
+<input id="resetNIS" placeholder="NIS Kamu" oninput="cekAkunReset()">
 <p id="cekAkunHasil" style="font-size:13px;font-weight:700;margin:4px 0"></p>
-
 <div id="resetFormLama" class="hidden">
-<label style="font-size:12px;color:#64748b">Password Lama (Yang Lama)</label>
-<input id="resetOld" type="password" placeholder="Masukkan Password Lama Kamu">
-<label style="font-size:12px;color:#64748b">Password Baru</label>
-<input id="resetNew" type="password" placeholder="Buat Password Baru, min 4 karakter">
+<input id="resetOld" type="password" placeholder="Password Lama">
+<input id="resetNew" type="password" placeholder="Password Baru">
 <input id="resetNew2" type="password" placeholder="Ulangi Password Baru">
 <button class="btn-green" onclick="prosesResetLama()">✅ GANTI PASSWORD →</button>
 </div>
-
 <div id="resetFormBelum" class="hidden">
-<p style="background:#fee2e2;color:#dc2626;padding:10px;border-radius:10px;font-size:13px;font-weight:700;text-align:center">⚠️ Akun <span id="belumNIS"></span> BELUM TERDAFTAR!<br>Kamu belum punya akun!</p>
-<button class="btn-navy" onclick="daftarDariReset()">📝 DAFTAR BARU SEKARANG →</button>
-<p style="font-size:12px;color:#64748b;text-align:center;margin-top:8px">Kalau kamu Guru / Wali, minta Admin daftarkan kamu! Jangan daftar sendiri!</p>
+<p style="background:#fee2e2;color:#dc2626;padding:10px;border-radius:10px;font-size:13px;font-weight:700;text-align:center">⚠️ Akun <span id="belumNIS"></span> BELUM TERDAFTAR!</p>
+<button class="btn-navy" onclick="daftarDariReset()">📝 DAFTAR BARU →</button>
 </div>
-
-<div id="resetFormAdmin" style="margin-top:12px;border-top:1px dashed #B9C6E4;padding-top:10px">
-<p style="font-size:12px;color:#64748b"><b>Admin Lupa Password Lama?</b> Pakai Kode Admin:</p>
-<input id="resetKodeAdmin" placeholder="Kode Admin: ALMARHAMAH2026">
+<input id="resetKodeAdmin" placeholder="Kode Admin: ALMARHAMAH2026" style="margin-top:12px">
 <button class="btn-gold" onclick="prosesResetAdmin()">🔓 Reset Pakai Kode Admin</button>
-</div>
-
 <button class="btn-gray" onclick="document.getElementById('resetPage').classList.add('hidden');showLogin()">← Kembali ke Login</button>
 <p id="resetHasil" style="font-size:13px;font-weight:700;margin-top:8px;text-align:center"></p>
 </div>
@@ -132,65 +118,64 @@ button{width:100%;padding:13px;border:0;border-radius:12px;font-weight:700;font-
 <div id="app" class="hidden">
 <div class="top no-print"><div><h1>My <span>Al Marhamah</span></h1><p id="welcomeText">Halo</p></div><div class="gear" onclick="showPage('pengaturan')">⚙️</div></div>
 <div id="page-beranda" class="no-print">
-<div class="card"><div class="stat"><div><b id="totSantri">0</b><span>Total Santri</span></div><div><b id="totLunas">0</b><span>Lunas SPP</span></div><div><b id="totTunggak">0</b><span>Belum Lunas</span></div></div></div>
+<div class="card"><p style="font-size:12px;color:#16a34a">🟢 <span id="syncStatus2">Tersinkron Online</span> - Admin, Guru, Wali liat data yang sama!</p><div class="stat" style="margin-top:8px"><div><b id="totSantri">0</b><span>Total Santri</span></div><div><b id="totLunas">0</b><span>Lunas SPP</span></div><div><b id="totTunggak">0</b><span>Belum Lunas</span></div></div></div>
 <div class="card"><b>📢 Info Hari Ini</b><p style="color:#64748b;font-size:14px;margin-top:6px" id="infoHari">Selamat datang di My Al Marhamah!</p></div>
 <div class="card"><b>⚡ Menu Cepat</b><div class="row"><button class="btn-navy" onclick="showPage('santri')">+ Santri</button><button class="btn-gold" onclick="showPage('pembayaran')">💰 SPP</button></div></div>
-<div class="card"><b>🏠 Beranda Utama - 5 Menu Utama</b>
+<div class="card"><b>🏠 Beranda Utama</b>
 <div class="menu-grid">
 <div class="menu-card" onclick="showPage('akademik')"><div class="ic">🎓</div><b>INFO AKADEMIK</b><span>KHS, Nilai</span></div>
 <div class="menu-card" onclick="showPage('jadwal')"><div class="ic">📅</div><b>JADWAL</b><span>Jadwal Pelajaran</span></div>
 <div class="menu-card" onclick="showPage('pengumuman')"><div class="ic">📢</div><b>PENGUMUMAN</b><span>Info & Undangan</span></div>
 <div class="menu-card" onclick="showPage('pembayaran')"><div class="ic">💳</div><b>PEMBAYARAN</b><span>SPP / UKT</span></div>
-<div class="menu-card" onclick="showPage('pengaturan')"><div class="ic">⚙️</div><b>PENGATURAN</b><span>Akun, Notifikasi</span></div>
+<div class="menu-card" onclick="showPage('pengaturan')"><div class="ic">⚙️</div><b>PENGATURAN</b><span>Akun</span></div>
 <div class="menu-card" onclick="showPage('santri')"><div class="ic">👳</div><b>SANTRI</b><span>Data Santri</span></div>
 <div class="menu-card" onclick="showPage('absen')"><div class="ic">✅</div><b>ABSEN</b><span>QR & Manual</span></div>
 <div class="menu-card" onclick="showPage('kts')"><div class="ic">🪪</div><b>KTS</b><span>Kartu Santri</span></div>
 <div class="menu-card" onclick="showPage('pengajuan')"><div class="ic">📩</div><b>PENGAJUAN</b><span>Izin & Surat</span></div>
-<div class="menu-card" onclick="showPage('sertifikat')"><div class="ic">🏆</div><b>SERTIFIKAT</b><span>Resmi Elegan</span></div>
+<div class="menu-card" onclick="showPage('sertifikat')"><div class="ic">🏆</div><b>SERTIFIKAT</b><span>Resmi</span></div>
 <div class="menu-card" onclick="showPage('akademik')"><div class="ic">📊</div><b>NILAI</b><span>Nilai Santri</span></div>
 <div class="menu-card" onclick="logoutTanya()"><div class="ic">🚪</div><b>LOGOUT</b><span>Keluar</span></div>
 </div>
 </div>
 </div>
 <div id="page-santri" class="hidden no-print">
-<div class="card"><b>➕ Daftarkan Santri - Khusus Admin</b>
+<div class="card"><b>➕ Daftarkan Santri - Khusus Admin (Sync ke Semua HP!)</b>
 <input id="sNama" placeholder="Nama Lengkap Santri"><input id="sKelas" placeholder="Kelas / Kamar"><input id="sOrtu" placeholder="Nama Orang Tua"><input id="sHp" placeholder="No HP Orang Tua"><input id="sAlamat" placeholder="Alamat">
-<button class="btn-navy" onclick="tambahSantri()">SIMPAN SANTRI</button><p id="santriWarn" style="font-size:12px;color:#b45309;margin-top:6px"></p></div>
-<div class="card"><b>📋 Daftar Santri</b><input id="cariSantri" placeholder="🔍 Cari..." oninput="render()"><div id="listSantri"></div></div>
+<button class="btn-navy" onclick="tambahSantri()">SIMPAN & SYNC →</button><p id="santriWarn" style="font-size:12px;color:#b45309;margin-top:6px"></p></div>
+<div class="card"><b>📋 Daftar Santri (Sync)</b><input id="cariSantri" placeholder="🔍 Cari..." oninput="render()"><div id="listSantri"></div></div>
 </div>
 <div id="page-akademik" class="hidden no-print">
-<div class="card"><b>🎓 Info Akademik (KHS, Nilai)</b><select id="nilaiSantri"></select>
+<div class="card"><b>🎓 Info Akademik</b><select id="nilaiSantri"></select>
 <select id="nilaiMapel"><option>Al-Quran</option><option>Hadits</option><option>Fiqih</option><option>Bahasa Arab</option><option>Matematika</option><option>Bahasa Indonesia</option><option>Akhlak</option></select>
-<input id="nilaiAngka" type="number" placeholder="Nilai 0-100"><button class="btn-navy" onclick="tambahNilai()">SIMPAN NILAI</button><p id="nilaiWarn" style="font-size:12px;color:#b45309"></p>
+<input id="nilaiAngka" type="number" placeholder="Nilai 0-100"><button class="btn-navy" onclick="tambahNilai()">SIMPAN NILAI & SYNC</button><p id="nilaiWarn" style="font-size:12px;color:#b45309"></p>
 <button class="btn-gold" onclick="window.print()">⬇️ Download / Cetak KHS</button></div>
-<div class="card"><b>📋 Daftar Nilai / KHS</b><div id="listNilai"></div></div>
+<div class="card"><b>📋 Daftar Nilai</b><div id="listNilai"></div></div>
 </div>
 <div id="page-jadwal" class="hidden no-print">
 <div class="card"><b>📅 Jadwal Pelajaran - Admin & Guru</b><input id="jHari" placeholder="Hari"><input id="jJam" placeholder="Jam"><input id="jMapel" placeholder="Mata Pelajaran"><input id="jGuru" placeholder="Guru Pengajar"><input id="jRuang" placeholder="Ruang / Kelas">
-<button class="btn-navy" onclick="tambahJadwal()">SIMPAN JADWAL</button><p id="jadwalWarn" style="font-size:12px;color:#b45309"></p></div>
+<button class="btn-navy" onclick="tambahJadwal()">SIMPAN JADWAL & SYNC</button><p id="jadwalWarn" style="font-size:12px;color:#b45309"></p></div>
 <div class="card"><b>📋 Jadwal Pelajaran</b><div id="listJadwal"></div></div>
 </div>
 <div id="page-pengumuman" class="hidden no-print">
-<div class="card"><b>📢 Buat Pengumuman - Admin & Guru</b><input id="infoJudul" placeholder="Judul"><input id="infoTanggal" placeholder="Tanggal Acara"><textarea id="infoIsi" placeholder="Isi pengumuman..."></textarea><button class="btn-navy" onclick="tambahInfo()">KIRIM PENGUMUMAN</button><p id="infoWarn" style="font-size:12px;color:#b45309"></p></div>
+<div class="card"><b>📢 Buat Pengumuman - Admin & Guru</b><input id="infoJudul" placeholder="Judul"><input id="infoTanggal" placeholder="Tanggal Acara"><textarea id="infoIsi" placeholder="Isi pengumuman..."></textarea><button class="btn-navy" onclick="tambahInfo()">KIRIM & SYNC KE SEMUA HP</button><p id="infoWarn" style="font-size:12px;color:#b45309"></p></div>
 <div class="card"><b>📋 Pengumuman</b><div id="listInfo"></div></div>
 </div>
 <div id="page-pembayaran" class="hidden no-print">
 <div class="card"><b>💳 Pembayaran (SPP / UKT)</b><select id="sppSantri"></select>
 <select id="sppJenis"><option value="SPP Pondok">🕌 SPP Pondok</option><option value="SPP Sekolah">🏫 SPP Sekolah</option><option value="SPP Lainnya">📦 SPP Lainnya</option></select>
 <select id="sppBulan"><option>Januari</option><option>Februari</option><option>Maret</option><option>April</option><option>Mei</option><option>Juni</option><option>Juli</option><option>Agustus</option><option>September</option><option>Oktober</option><option>November</option><option>Desember</option></select>
-<input id="sppNominal" type="number" value="150000"><button class="btn-navy" onclick="bayarSPP()">✅ BAYAR SEKARANG</button></div>
+<input id="sppNominal" type="number" value="150000"><button class="btn-navy" onclick="bayarSPP()">✅ BAYAR & SYNC</button></div>
 <div class="card"><b>📊 Rekap Pembayaran</b><div id="rekapSPP" style="font-size:13px;line-height:1.8;color:#0A2A5E"></div><div id="listSPP"></div></div>
 </div>
 <div id="page-pengaturan" class="hidden no-print">
-<div class="card"><b>⚙️ Pengaturan</b><p style="font-size:12px;color:#64748b">Login sebagai: <span id="loginSebagai"></span></p>
-<div class="set-row" onclick="alert('Profil: '+currentUser.nama+' - NIS: '+currentUser.username)"><div><b>👤 Akun Saya</b><span id="profilTxt">Lihat profil</span></div><i>›</i></div>
+<div class="card"><b>⚙️ Pengaturan</b><p style="font-size:12px;color:#64748b">Login sebagai: <span id="loginSebagai"></span><br>🟢 Data tersinkron online ke semua HP!</p>
 <div class="set-row" onclick="bukaResetDariAtur()"><div><b>🔑 Ganti Password Saya</b><span>Ganti password lama ke baru</span></div><i>›</i></div>
-<div class="set-row" onclick="toggleUserForm()"><div><b>👥 Kelola Pengguna</b><span>Hanya Admin - Buat Akun Guru, Wali</span></div><i>›</i></div>
+<div class="set-row" onclick="toggleUserForm()"><div><b>👥 Kelola Pengguna</b><span>Hanya Admin - Buat Akun Guru, Wali (Langsung Sync!)</span></div><i>›</i></div>
 <div id="userForm" class="hidden" style="padding-top:10px">
 <input id="newNama" placeholder="Nama Lengkap"><input id="newUser" placeholder="NIS / Username Baru"><input id="newPass" placeholder="Password Baru - Diatur Admin">
 <select id="newRole"><option value="wali">Wali Santri</option><option value="pengurus">Pengurus</option><option value="guru">Guru</option><option value="admin">Admin</option></select>
-<button class="btn-navy" onclick="tambahUser()">➕ DAFTARKAN PENGGUNA</button><div id="listUser"></div></div>
-<div class="set-row" onclick="exportData()"><div><b>⬇️ Download Data / Backup</b><span>Download semua data</span></div><i>›</i></div>
+<button class="btn-navy" onclick="tambahUser()">➕ DAFTARKAN & SYNC →</button><div id="listUser"></div></div>
+<div class="set-row" onclick="exportData()"><div><b>⬇️ Backup Data</b><span>Download semua data</span></div><i>›</i></div>
 <div class="set-row" onclick="logoutTanya()"><div><b style="color:#ef4444">🚪 Logout?</b><span>Keluar dari aplikasi</span></div><i>›</i></div>
 </div>
 </div>
@@ -199,7 +184,7 @@ button{width:100%;padding:13px;border:0;border-radius:12px;font-weight:700;font-
 <div class="row"><button class="btn-navy" onclick="scanQR()">📷 Scan QR Kamera</button><button class="btn-gray" onclick="tutupKamera()">Tutup Kamera</button></div>
 <video id="videoCam" class="hidden" style="width:100%;border-radius:12px;margin-top:8px" playsinline></video><p id="scanHasil" style="font-size:13px;color:#16a34a;margin-top:6px"></p>
 <select id="absenStatus"><option value="Hadir">✅ Hadir</option><option value="Sakit">🤒 Sakit</option><option value="Izin">📩 Izin</option><option value="Alpa">❌ Alpa</option></select>
-<button class="btn-blue" onclick="scanQR()">✅ CATAT ABSEN DARI QR</button></div>
+<button class="btn-blue" onclick="scanQR()">✅ CATAT ABSEN & SYNC</button></div>
 <div class="card"><b>✍️ Absensi Manual</b><select id="absenSantri"></select><select id="absenStatus2"><option value="Hadir">✅ Hadir</option><option value="Sakit">🤒 Sakit</option><option value="Izin">📩 Izin</option><option value="Alpa">❌ Alpa</option></select><input id="absenKet" placeholder="Keterangan"><button class="btn-blue" onclick="catatAbsen()">Catat Absen</button></div>
 <div class="card"><b>📋 Absen Hari Ini</b><div id="listAbsen"></div></div>
 </div>
@@ -208,7 +193,7 @@ button{width:100%;padding:13px;border:0;border-radius:12px;font-weight:700;font-
 <div class="card"><div class="kts" id="ktsCard"><p>Pilih santri dulu</p></div></div>
 </div>
 <div id="page-pengajuan" class="hidden no-print">
-<div class="card"><b>📩 Buat Pengajuan</b><select id="pengSantri"></select><select id="pengJenis"><option>Izin Pulang</option><option>Surat Keterangan</option><option>Izin Sakit</option><option>Pengajuan Lainnya</option></select><textarea id="pengAlasan" placeholder="Alasan..."></textarea><button class="btn-navy" onclick="tambahPengajuan()">KIRIM PENGAJUAN</button></div>
+<div class="card"><b>📩 Buat Pengajuan</b><select id="pengSantri"></select><select id="pengJenis"><option>Izin Pulang</option><option>Surat Keterangan</option><option>Izin Sakit</option><option>Pengajuan Lainnya</option></select><textarea id="pengAlasan" placeholder="Alasan..."></textarea><button class="btn-navy" onclick="tambahPengajuan()">KIRIM PENGAJUAN & SYNC</button></div>
 <div class="card"><b>📋 Daftar Pengajuan</b><div id="listPengajuan"></div></div>
 </div>
 <div id="page-sertifikat" class="hidden">
@@ -229,11 +214,24 @@ button{width:100%;padding:13px;border:0;border-radius:12px;font-weight:700;font-
 <div id="selesaiPage" class="center hidden">
 <div class="logo-box"><h1>My <span>Al Marhamah</span></h1><p>Terima Kasih</p></div>
 <div style="font-size:60px;margin:20px 0">✅</div>
-<h2 style="color:#0A2A5E">Selesai</h2><p style="color:#64748b;margin:8px 0 16px">Kamu sudah keluar.</p>
+<h2 style="color:#0A2A5E">Selesai</h2>
 <button class="btn-navy" onclick="document.getElementById('selesaiPage').classList.add('hidden');document.getElementById('mulaiPage').classList.remove('hidden');">🔄 Kembali ke Mulai</button>
 </div>
 
-  <script>
+<script>
+// ===== CONFIG KAMU - UDAH DITEMPEL! =====
+const firebaseConfig = {
+  apiKey: "AIzaSyA-pKtnAVofetB7vCCvAmUo7ImoETI6bB0",
+  authDomain: "absensi-santri-f1b91.firebaseapp.com",
+  databaseURL: "https://absensi-santri-f1b91-default-rtdb.firebaseio.com",
+  projectId: "absensi-santri-f1b91",
+  storageBucket: "absensi-santri-f1b91.firebasestorage.app",
+  messagingSenderId: "776318487753",
+  appId: "1:776318487753:web:f0bc974603157b2f47d118"
+};
+var dbRef=null;
+try{ firebase.initializeApp(firebaseConfig); dbRef=firebase.database().ref('almarhamah'); document.getElementById('syncStatus').innerText='Terhubung ke Server Firebase ✅'; }catch(e){ document.getElementById('syncStatus').innerText='Mode Offline - Cek Config!'; }
+
 var users=JSON.parse(localStorage.getItem('users_v3')||'[]');
 var santri=JSON.parse(localStorage.getItem('santri_v2')||'[]');
 var spp=JSON.parse(localStorage.getItem('spp_v2')||'[]');
@@ -243,17 +241,26 @@ var jadwal=JSON.parse(localStorage.getItem('jadwal_v1')||'[]');
 var pengajuan=JSON.parse(localStorage.getItem('pengajuan_v1')||'[]');
 var infos=JSON.parse(localStorage.getItem('info_v1')||'[]');
 var currentUser=null; var streamCam=null; var loginRole='admin';
-if(!users.some(function(u){return u.username==='admin'})){users.push({id:9999,nama:'Admin Al Marhamah',username:'admin',password:'admin123',role:'admin'}); localStorage.setItem('users_v3',JSON.stringify(users));}
-function saveAll(){localStorage.setItem('users_v3',JSON.stringify(users));localStorage.setItem('santri_v2',JSON.stringify(santri));localStorage.setItem('spp_v2',JSON.stringify(spp));localStorage.setItem('absen_v1',JSON.stringify(absen));localStorage.setItem('nilai_v1',JSON.stringify(nilai));localStorage.setItem('jadwal_v1',JSON.stringify(jadwal));localStorage.setItem('pengajuan_v1',JSON.stringify(pengajuan));localStorage.setItem('info_v1',JSON.stringify(infos));}
+if(!users.some(function(u){return u.username==='admin'})){users.push({id:9999,nama:'Admin Al Marhamah',username:'admin',password:'admin123',role:'admin'});}
+function saveAll(){
+  localStorage.setItem('users_v3',JSON.stringify(users));localStorage.setItem('santri_v2',JSON.stringify(santri));localStorage.setItem('spp_v2',JSON.stringify(spp));localStorage.setItem('absen_v1',JSON.stringify(absen));localStorage.setItem('nilai_v1',JSON.stringify(nilai));localStorage.setItem('jadwal_v1',JSON.stringify(jadwal));localStorage.setItem('pengajuan_v1',JSON.stringify(pengajuan));localStorage.setItem('info_v1',JSON.stringify(infos));
+  if(dbRef){ dbRef.set({users:users,santri:santri,spp:spp,absen:absen,nilai:nilai,jadwal:jadwal,pengajuan:pengajuan,infos:infos,lastUpdate:Date.now()}); }
+}
+if(dbRef){
+  dbRef.on('value',function(snap){
+    var d=snap.val(); if(!d) return;
+    if(d.users) users=d.users; if(d.santri) santri=d.santri; if(d.spp) spp=d.spp; if(d.absen) absen=d.absen; if(d.nilai) nilai=d.nilai; if(d.jadwal) jadwal=d.jadwal; if(d.pengajuan) pengajuan=d.pengajuan; if(d.infos) infos=d.infos;
+    localStorage.setItem('users_v3',JSON.stringify(users));localStorage.setItem('santri_v2',JSON.stringify(santri));localStorage.setItem('spp_v2',JSON.stringify(spp));localStorage.setItem('absen_v1',JSON.stringify(absen));localStorage.setItem('nilai_v1',JSON.stringify(nilai));localStorage.setItem('jadwal_v1',JSON.stringify(jadwal));localStorage.setItem('pengajuan_v1',JSON.stringify(pengajuan));localStorage.setItem('info_v1',JSON.stringify(infos));
+    if(currentUser){ render(); }
+  });
+}
 function isAdmin(){return currentUser && currentUser.role==='admin';}
 function isGuruAdmin(){return currentUser && (currentUser.role==='admin'||currentUser.role==='guru');}
 function kodeSantri(s){return 'S'+String(santri.indexOf(s)+1).padStart(3,'0');}
 function pilihRole(r){loginRole=r; ['admin','guru','wali'].forEach(function(x){document.getElementById('tab-'+x).classList.toggle('active',x===r);});}
 function bukaAplikasi(){document.getElementById('mulaiPage').classList.add('hidden'); showLogin();}
 function showLogin(){document.getElementById('registerPage').classList.add('hidden'); document.getElementById('resetPage').classList.add('hidden'); document.getElementById('loginPage').classList.remove('hidden'); pilihRole('admin');}
-function pakaiAdminDarurat(){document.getElementById('u').value='admin'; document.getElementById('p').value='admin123'; pilihRole('admin'); alert('Sudah diisi! Tinggal klik MASUK!');}
-
-// ===== RESET PASSWORD - YANG LAMA & YANG BELUM TERDAFTAR =====
+function pakaiAdminDarurat(){document.getElementById('u').value='admin'; document.getElementById('p').value='admin123'; pilihRole('admin'); alert('Tinggal klik MASUK!');}
 function bukaReset(){document.getElementById('loginPage').classList.add('hidden'); document.getElementById('resetPage').classList.remove('hidden'); document.getElementById('resetNIS').value=document.getElementById('u').value; cekAkunReset();}
 function bukaResetDariAtur(){document.getElementById('resetNIS').value=currentUser?currentUser.username:''; document.getElementById('resetPage').classList.remove('hidden'); document.getElementById('app').classList.add('hidden'); cekAkunReset();}
 function cekAkunReset(){
@@ -263,14 +270,8 @@ function cekAkunReset(){
   var formBelum=document.getElementById('resetFormBelum');
   if(!nis){hasil.innerText=''; formLama.classList.add('hidden'); formBelum.classList.add('hidden'); return;}
   var ketemu=users.find(function(u){return u.username===nis});
-  if(ketemu){
-    hasil.style.color='#16a34a'; hasil.innerText='✅ Akun DITEMUKAN! Nama: '+ketemu.nama+' ('+ketemu.role+') - Silahkan isi Password Lama!';
-    formLama.classList.remove('hidden'); formBelum.classList.add('hidden');
-  } else {
-    hasil.style.color='#dc2626'; hasil.innerText='❌ Akun TIDAK DITEMUKAN! Belum Terdaftar!';
-    formLama.classList.add('hidden'); formBelum.classList.remove('hidden');
-    document.getElementById('belumNIS').innerText=nis;
-  }
+  if(ketemu){hasil.style.color='#16a34a'; hasil.innerText='✅ Akun DITEMUKAN! '+ketemu.nama+' ('+ketemu.role+')'; formLama.classList.remove('hidden'); formBelum.classList.add('hidden');}
+  else{hasil.style.color='#dc2626'; hasil.innerText='❌ Akun TIDAK DITEMUKAN! Belum Terdaftar!'; formLama.classList.add('hidden'); formBelum.classList.remove('hidden'); document.getElementById('belumNIS').innerText=nis;}
 }
 function prosesResetLama(){
   var nis=document.getElementById('resetNIS').value.trim().toLowerCase();
@@ -279,46 +280,33 @@ function prosesResetLama(){
   var newPass2=document.getElementById('resetNew2').value;
   var u=users.find(function(x){return x.username===nis});
   if(!u){alert('Akun belum terdaftar!'); return;}
-  if(u.password!==oldPass){document.getElementById('resetHasil').style.color='#dc2626'; document.getElementById('resetHasil').innerText='❌ Password Lama Salah! Coba lagi atau pakai Kode Admin di bawah!'; return;}
-  if(!newPass||newPass.length<4){alert('Password Baru minimal 4 karakter!'); return;}
+  if(u.password!==oldPass){document.getElementById('resetHasil').style.color='#dc2626'; document.getElementById('resetHasil').innerText='❌ Password Lama Salah!'; return;}
+  if(!newPass||newPass.length<4){alert('Password Baru minimal 4!'); return;}
   if(newPass!==newPass2){alert('Password Baru tidak sama!'); return;}
-  if(newPass===oldPass){alert('Password Baru tidak boleh sama dengan yang Lama!'); return;}
-  u.password=newPass; saveAll();
-  document.getElementById('resetHasil').style.color='#16a34a'; document.getElementById('resetHasil').innerText='✅ Berhasil! Password "'+nis+'" diganti! Sekarang Login pakai password baru: '+newPass;
-  alert('Berhasil! Password kamu sudah diganti!\n\nNIS: '+nis+'\nPassword Baru: '+newPass+'\n\nSekarang Login pakai password baru!');
-  showLogin(); document.getElementById('u').value=nis; document.getElementById('p').value=newPass;
+  u.password=newPass; saveAll(); alert('Berhasil! Password diganti! Login pakai: '+newPass); showLogin(); document.getElementById('u').value=nis; document.getElementById('p').value=newPass;
 }
 function prosesResetAdmin(){
   var nis=document.getElementById('resetNIS').value.trim().toLowerCase();
   var kode=document.getElementById('resetKodeAdmin').value.trim();
-  if(kode!=='ALMARHAMAH2026'){document.getElementById('resetHasil').style.color='#dc2626'; document.getElementById('resetHasil').innerText='❌ Kode Admin Salah! Kode: ALMARHAMAH2026'; return;}
+  if(kode!=='ALMARHAMAH2026'){document.getElementById('resetHasil').innerText='❌ Kode Admin Salah!'; return;}
   var u=users.find(function(x){return x.username===nis});
-  if(!u){alert('Akun belum terdaftar! Daftar dulu!'); return;}
-  var baru=prompt('Kode Admin Benar! Buat Password Baru untuk '+u.nama+' (NIS: '+nis+'):','12345');
-  if(!baru) return;
-  u.password=baru; saveAll();
-  alert('Berhasil Reset Pakai Kode Admin!\n\nNIS: '+nis+'\nPassword Baru: '+baru);
-  showLogin(); document.getElementById('u').value=nis; document.getElementById('p').value=baru;
+  if(!u){alert('Akun belum terdaftar!'); return;}
+  var baru=prompt('Buat Password Baru untuk '+u.nama+':','12345'); if(!baru) return;
+  u.password=baru; saveAll(); alert('Berhasil! Password baru: '+baru); showLogin();
 }
-function daftarDariReset(){
-  var nis=document.getElementById('resetNIS').value.trim().toLowerCase();
-  document.getElementById('resetPage').classList.add('hidden');
-  document.getElementById('registerPage').classList.remove('hidden');
-  document.getElementById('rUser').value=nis;
-  alert('NIS "'+nis+'" belum terdaftar!\n\nSilahkan Daftar Baru!\nKalau kamu Guru / Wali, minta Admin daftarkan kamu di menu Pengaturan!');
-}
-    document.getElementById('btnDaftarAdmin').addEventListener('click',function(){
+function daftarDariReset(){var nis=document.getElementById('resetNIS').value.trim().toLowerCase(); document.getElementById('resetPage').classList.add('hidden'); document.getElementById('registerPage').classList.remove('hidden'); document.getElementById('rUser').value=nis;}
+document.getElementById('btnDaftarAdmin').addEventListener('click',function(){
   var nama=document.getElementById('rNama').value.trim(); var user=document.getElementById('rUser').value.trim().toLowerCase(); var p1=document.getElementById('rPass').value; var p2=document.getElementById('rPass2').value;
-  if(!nama||!user||!p1){alert('Isi semua dulu!');return;} if(user.indexOf(' ')>=0){alert('Username jangan pakai spasi!');return;} if(p1!==p2){alert('Password tidak sama!');return;}
-  if(users.some(function(u){return u.username===user})){alert('Username sudah dipakai! Pakai yang lain atau Reset Password!');return;}
-  users.push({id:Date.now(),nama:nama,username:user,password:p1,role:'admin'}); saveAll(); alert('Berhasil! Admin NIS: '+user+' dibuat!'); showLogin();
+  if(!nama||!user||!p1){alert('Isi semua dulu!');return;} if(p1!==p2){alert('Password tidak sama!');return;}
+  if(users.some(function(u){return u.username===user})){alert('Username sudah dipakai!');return;}
+  users.push({id:Date.now(),nama:nama,username:user,password:p1,role:'admin'}); saveAll(); alert('Berhasil! Admin '+user+' dibuat & SYNC ke semua HP!'); showLogin();
 });
-document.getElementById('btnMasuk').addEventListener('click',function(){
+  document.getElementById('btnMasuk').addEventListener('click',function(){
   var u=document.getElementById('u').value.trim().toLowerCase(); var p=document.getElementById('p').value; var ketemu=null;
   for(var i=0;i<users.length;i++){if(users[i].username===u && users[i].password===p){ketemu=users[i];break;}}
-  if(!ketemu){document.getElementById('loginError').classList.remove('hidden'); document.getElementById('loginError').innerText='⚠️ NIS atau Password Salah! Klik Lupa Password di bawah!'; return;}
+  if(!ketemu){document.getElementById('loginError').classList.remove('hidden'); return;}
   document.getElementById('loginError').classList.add('hidden');
-  if(loginRole==='admin' && ketemu.role!=='admin'){alert('Akun ini bukan Admin! Pilih tab Guru / Wali!');return;}
+  if(loginRole==='admin' && ketemu.role!=='admin'){alert('Akun ini bukan Admin!');return;}
   if(loginRole==='guru' && ketemu.role!=='guru' && ketemu.role!=='admin'){alert('Akun ini bukan Guru!');return;}
   if(loginRole==='wali' && ketemu.role!=='wali' && ketemu.role!=='pengurus'){alert('Akun ini bukan Wali!');return;}
   currentUser=ketemu; document.getElementById('loginPage').classList.add('hidden'); document.getElementById('app').classList.remove('hidden');
@@ -332,7 +320,7 @@ function tambahSantri(){
   if(!isAdmin()){alert('Hanya Admin yang bisa mendaftarkan santri!');return;}
   var n=document.getElementById('sNama').value.trim(); if(!n){alert('Isi nama santri!');return;}
   santri.push({id:Date.now(),nama:n,kelas:document.getElementById('sKelas').value,ortu:document.getElementById('sOrtu').value,hp:document.getElementById('sHp').value,alamat:document.getElementById('sAlamat').value});
-  ['sNama','sKelas','sOrtu','sHp','sAlamat'].forEach(function(i){document.getElementById(i).value='';}); saveAll(); render(); alert('Santri tersimpan! NIS: '+kodeSantri(santri[santri.length-1]));
+  ['sNama','sKelas','sOrtu','sHp','sAlamat'].forEach(function(i){document.getElementById(i).value='';}); saveAll(); render(); alert('Santri tersimpan & SYNC ke semua HP! NIS: '+kodeSantri(santri[santri.length-1]));
 }
 function hapusSantri(id){if(!isAdmin()){alert('Hanya Admin!');return;} if(confirm('Hapus santri?')){santri=santri.filter(function(s){return s.id!==id}); saveAll(); render();}}
 function catatAbsenManual(santriId,status,ket){var s=santri.find(function(x){return x.id===santriId}); if(!s){alert('Santri tidak ditemukan!');return;} absen.push({id:Date.now(),santri_id:santriId,nama:s.nama,kode:kodeSantri(s),status:status,ket:ket||'',tanggal:new Date().toLocaleDateString('id-ID'),jam:new Date().toLocaleTimeString('id-ID')}); saveAll(); render(); alert('Absen '+s.nama+' : '+status);}
@@ -342,31 +330,31 @@ function scanQR(){
   var status=document.getElementById('absenStatus').value||'Hadir';
   if(kode){var idx=parseInt(kode.replace('S',''))-1; var s=santri[idx]; if(s){catatAbsenManual(s.id,status,'Scan QR KTS'); document.getElementById('qrInput').value=''; document.getElementById('scanHasil').innerText='✅ '+s.nama+' ('+kode+') - '+status; return;} else{alert('NIS '+kode+' tidak ditemukan!');return;}}
   var v=document.getElementById('videoCam'); v.classList.remove('hidden');
-  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(function(st){streamCam=st; v.srcObject=st; v.play();}).catch(function(){alert('Kamera tidak bisa dibuka! Ketik NIS manual aja, cth: S001');});
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(function(st){streamCam=st; v.srcObject=st; v.play();}).catch(function(){alert('Kamera tidak bisa dibuka! Ketik NIS manual aja!');});
 }
 function tutupKamera(){if(streamCam){streamCam.getTracks().forEach(function(t){t.stop();});} document.getElementById('videoCam').classList.add('hidden');}
 function bayarSPP(){
   var sid=document.getElementById('sppSantri').value; if(!sid){alert('Belum ada santri!');return;}
-  spp.push({id:Date.now(),santri_id:Number(sid),jenis:document.getElementById('sppJenis').value,bulan:document.getElementById('sppBulan').value,nominal:Number(document.getElementById('sppNominal').value||0),tanggal:new Date().toLocaleDateString('id-ID')}); saveAll(); render(); alert('Pembayaran tersimpan! ✅');
+  spp.push({id:Date.now(),santri_id:Number(sid),jenis:document.getElementById('sppJenis').value,bulan:document.getElementById('sppBulan').value,nominal:Number(document.getElementById('sppNominal').value||0),tanggal:new Date().toLocaleDateString('id-ID')}); saveAll(); render(); alert('Pembayaran tersimpan & SYNC! ✅');
 }
 function hapusSPP(id){if(confirm('Hapus?')){spp=spp.filter(function(s){return s.id!==id}); saveAll(); render();}}
-function tambahNilai(){if(!isGuruAdmin()){alert('Hanya Admin & Guru!');return;} var sid=Number(document.getElementById('nilaiSantri').value); if(!sid){alert('Belum ada santri!');return;} nilai.push({id:Date.now(),santri_id:sid,mapel:document.getElementById('nilaiMapel').value,angka:Number(document.getElementById('nilaiAngka').value||0),tanggal:new Date().toLocaleDateString('id-ID')}); saveAll(); render(); alert('Nilai tersimpan!');}
+function tambahNilai(){if(!isGuruAdmin()){alert('Hanya Admin & Guru!');return;} var sid=Number(document.getElementById('nilaiSantri').value); if(!sid){alert('Belum ada santri!');return;} nilai.push({id:Date.now(),santri_id:sid,mapel:document.getElementById('nilaiMapel').value,angka:Number(document.getElementById('nilaiAngka').value||0),tanggal:new Date().toLocaleDateString('id-ID')}); saveAll(); render(); alert('Nilai tersimpan & SYNC!');}
 function hapusNilai(id){if(!isGuruAdmin()){alert('Hanya Admin & Guru!');return;} if(confirm('Hapus nilai?')){nilai=nilai.filter(function(n){return n.id!==id}); saveAll(); render();}}
-function tambahJadwal(){if(!isGuruAdmin()){alert('Hanya Admin & Guru!');return;} var h=document.getElementById('jHari').value.trim(); if(!h){alert('Isi hari!');return;} jadwal.push({id:Date.now(),hari:h,jam:document.getElementById('jJam').value,mapel:document.getElementById('jMapel').value,guru:document.getElementById('jGuru').value,ruang:document.getElementById('jRuang').value}); ['jHari','jJam','jMapel','jGuru','jRuang'].forEach(function(i){document.getElementById(i).value='';}); saveAll(); render(); alert('Jadwal tersimpan!');}
+function tambahJadwal(){if(!isGuruAdmin()){alert('Hanya Admin & Guru!');return;} var h=document.getElementById('jHari').value.trim(); if(!h){alert('Isi hari!');return;} jadwal.push({id:Date.now(),hari:h,jam:document.getElementById('jJam').value,mapel:document.getElementById('jMapel').value,guru:document.getElementById('jGuru').value,ruang:document.getElementById('jRuang').value}); ['jHari','jJam','jMapel','jGuru','jRuang'].forEach(function(i){document.getElementById(i).value='';}); saveAll(); render(); alert('Jadwal tersimpan & SYNC!');}
 function hapusJadwal(id){if(!isGuruAdmin()){alert('Hanya Admin & Guru!');return;} if(confirm('Hapus jadwal?')){jadwal=jadwal.filter(function(j){return j.id!==id}); saveAll(); render();}}
-function tambahPengajuan(){var sid=Number(document.getElementById('pengSantri').value); if(!sid){alert('Belum ada santri!');return;} pengajuan.push({id:Date.now(),santri_id:sid,jenis:document.getElementById('pengJenis').value,alasan:document.getElementById('pengAlasan').value,status:'Menunggu'}); document.getElementById('pengAlasan').value=''; saveAll(); render(); alert('Pengajuan dikirim!');}
+function tambahPengajuan(){var sid=Number(document.getElementById('pengSantri').value); if(!sid){alert('Belum ada santri!');return;} pengajuan.push({id:Date.now(),santri_id:sid,jenis:document.getElementById('pengJenis').value,alasan:document.getElementById('pengAlasan').value,status:'Menunggu'}); document.getElementById('pengAlasan').value=''; saveAll(); render(); alert('Pengajuan dikirim & SYNC!');}
 function setPengajuan(id,status){if(!isAdmin()){alert('Hanya Admin yang bisa setujui!');return;} var p=pengajuan.find(function(x){return x.id===id}); if(p){p.status=status; saveAll(); render();}}
 function hapusPengajuan(id){if(confirm('Hapus?')){pengajuan=pengajuan.filter(function(p){return p.id!==id}); saveAll(); render();}}
-function tambahInfo(){if(!isGuruAdmin()){alert('Hanya Admin & Guru!');return;} var j=document.getElementById('infoJudul').value.trim(); if(!j){alert('Isi judul!');return;} infos.unshift({id:Date.now(),judul:j,tanggalAcara:document.getElementById('infoTanggal').value,isi:document.getElementById('infoIsi').value,tanggal:new Date().toLocaleDateString('id-ID')}); ['infoJudul','infoTanggal','infoIsi'].forEach(function(i){document.getElementById(i).value='';}); saveAll(); render(); alert('Pengumuman terkirim!');}
-function hapusInfo(id){if(!isGuruAdmin()){alert('Hanya Admin & Guru!');return;} if(confirm('Hapus info?')){infos=infos.filter(function(x){return x.id!==id}); saveAll(); render();}}
+function tambahInfo(){if(!isGuruAdmin()){alert('Hanya Admin & Guru!');return;} var j=document.getElementById('infoJudul').value.trim(); if(!j){alert('Isi judul!');return;} infos.unshift({id:Date.now(),judul:j,tanggalAcara:document.getElementById('infoTanggal').value,isi:document.getElementById('infoIsi').value,tanggal:new Date().toLocaleDateString('id-ID')}); ['infoJudul','infoTanggal','infoIsi'].forEach(function(i){document.getElementById(i).value='';}); saveAll(); render(); alert('Pengumuman terkirim & SYNC ke semua HP!');}
+function hapusInfo(id){if(!isGuruAdmin()){alert('Hanya Admin & Guru!');return;} if(confirm('Hapus info?')){infos=infos.filter(function(x){return x.id!==id}); saveAll(); render();}
 function tambahUser(){
   if(!isAdmin()){alert('Hanya Admin!');return;}
   var nama=document.getElementById('newNama').value.trim(); var user=document.getElementById('newUser').value.trim().toLowerCase(); var pass=document.getElementById('newPass').value; var role=document.getElementById('newRole').value;
   if(!nama||!user||!pass){alert('Isi semua!');return;}
-  for(var i=0;i<users.length;i++){if(users[i].username===user){alert('NIS sudah dipakai! Reset password aja kalau lupa!');return;}}
-  users.push({id:Date.now(),nama:nama,username:user,password:pass,role:role}); ['newNama','newUser','newPass'].forEach(function(i){document.getElementById(i).value='';}); saveAll(); render(); alert('Berhasil! '+role+' NIS: "'+user+'" password: '+pass);
+  for(var i=0;i<users.length;i++){if(users[i].username===user){alert('NIS sudah dipakai!');return;}}
+  users.push({id:Date.now(),nama:nama,username:user,password:pass,role:role}); ['newNama','newUser','newPass'].forEach(function(i){document.getElementById(i).value='';}); saveAll(); render(); alert('Berhasil! '+role+' NIS: "'+user+'" password: '+pass+' - LANGSUNG BISA LOGIN DI HP LAIN!');
 }
-function resetPass(id){if(!isAdmin()){alert('Hanya Admin!');return;} var u=users.find(function(x){return x.id===id}); if(!u)return; var baru=prompt('Password baru untuk '+u.nama+' (NIS: '+u.username+'):',''); if(!baru)return; u.password=baru; saveAll(); render(); alert('Password diubah jadi: '+baru);}
+function resetPass(id){if(!isAdmin()){alert('Hanya Admin!');return;} var u=users.find(function(x){return x.id===id}); if(!u)return; var baru=prompt('Password baru untuk '+u.nama+':',''); if(!baru)return; u.password=baru; saveAll(); render(); alert('Password diubah jadi: '+baru+' - Langsung sync!');}
 function hapusUser(id){if(!isAdmin()){alert('Hanya Admin!');return;} if(users.length<=1){alert('Minimal 1 pengguna!');return;} if(currentUser&&currentUser.id===id){alert('Tidak bisa hapus akun sendiri!');return;} if(confirm('Hapus pengguna?')){users=users.filter(function(u){return u.id!==id}); saveAll(); render();}}
 function exportData(){var blob=new Blob([JSON.stringify({users:users,santri:santri,spp:spp,absen:absen,nilai:nilai,jadwal:jadwal,pengajuan:pengajuan,infos:infos},null,2)],{type:'application/json'}); var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='backup-almarhamah.json'; a.click();}
 function renderKTS(){
