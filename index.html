@@ -37,9 +37,6 @@ button{width:100%;padding:13px;border:0;border-radius:12px;font-weight:700;font-
 .menu-card .ic{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 6px;box-shadow:0 4px 10px rgba(0,0,0,.15);background:#DCE8FF}
 .menu-card b{font-size:11px;display:block;color:#0A2A5E}
 .menu-card span{font-size:10px;color:#64748b;display:block;margin-top:1px}
-.role-tabs{display:flex;gap:8px;margin-bottom:12px}
-.role-tabs button{flex:1;padding:10px;font-size:12px;background:#EFF4FF;color:#64748b;border:1px solid #B9C6E4}
-.role-tabs button.active{background:#0A2A5E;color:#fff}
 .kts{position:relative;background:linear-gradient(135deg,#dbeafe,#fff,#fef3c7);color:#000;border-radius:14px;padding:16px;overflow:hidden;border:2px solid #0A2A5E}
 .kts:before{content:"";position:absolute;inset:0;background-image:url('https://upload.wikimedia.org/wikipedia/commons/0/0e/Nahdlatul_Ulama_Logo.png');background-repeat:no-repeat;background-position:center;background-size:220px;opacity:.12}
 .kts>*{position:relative}
@@ -54,61 +51,70 @@ button{width:100%;padding:13px;border:0;border-radius:12px;font-weight:700;font-
 .undangan h3{color:#92400e}
 .set-row{display:flex;justify-content:space-between;align-items:center;padding:14px 6px;border-bottom:1px solid #eee;cursor:pointer}
 .set-row b{font-size:15px;color:#0A2A5E}.set-row span{font-size:12px;color:#94a3b8;display:block}
+.label{font-size:13px;font-weight:700;text-align:left;display:block;margin-top:10px;color:#0A2A5E}
+.step{background:#EFF4FF;border-radius:12px;padding:10px;margin-top:8px;text-align:left;font-size:13px;line-height:1.6}
 @media print{body{background:#fff}.no-print{display:none!important}}
 </style>
 </head>
 <body>
 
   <div id="mulaiPage" class="center">
-<div class="logo-box"><h1>My <span>Al Marhamah</span></h1><p>Pondok Pesantren Al Marhamah • NU • SYNC ONLINE</p></div>
+<div class="logo-box"><h1>My <span>Al Marhamah</span></h1><p>Pondok Pesantren Al Marhamah • NU</p></div>
 <div style="font-size:60px;margin:20px 0">🕌</div>
-<h2 style="color:#0A2A5E">Selamat Datang</h2><p style="color:#64748b;margin:8px 0 16px"><span id="syncStatus">Menghubungkan ke Server...</span><br>Semua HP tersinkron otomatis!</p>
-<button class="btn-navy" onclick="bukaAplikasi()">▶️ MULAI - BUKA APLIKASI</button>
-<div class="card" style="text-align:left;margin-top:14px;background:#FFFBEA;border:1px solid #FFD700"><b>🔑 Akun Admin Darurat</b><p style="font-size:13px;color:#64748b;line-height:1.8">NIS: <b>admin</b><br>Password: <b>admin123</b></p></div>
+<h2 style="color:#0A2A5E">Selamat Datang</h2><p style="color:#64748b;margin:8px 0 16px"><span id="syncStatus">Menghubungkan ke Server...</span></p>
+<button class="btn-navy" onclick="bukaAplikasi()">▶️ MULAI - LOGIN</button>
+<div class="card" style="text-align:left;margin-top:14px"><b>👋 Cara Masuk - Gampang!</b>
+<div class="step"><b>1.</b> Klik tombol <b>MULAI - LOGIN</b> di atas<br><b>2.</b> Ketik <b>NIS</b> kamu<br><b>3.</b> Ketik <b>Password</b> kamu<br><b>4.</b> Klik <b>MASUK</b> - Selesai!</div>
+<p style="font-size:13px;color:#64748b;margin-top:10px;line-height:1.7">Belum punya akun? Minta ke Admin untuk dibuatkan.<br><b>Contoh Admin:</b> NIS <b>admin</b> / Password <b>admin123</b></p></div>
 </div>
 
 <div id="registerPage" class="center hidden">
 <div class="logo-box"><h1>My <span>Al Marhamah</span></h1><p>Daftar Admin Pertama</p></div>
 <div class="card" style="text-align:left;margin-top:14px"><b>👑 Pendaftaran Admin</b>
-<input id="rNama" placeholder="Nama Lengkap Admin"><input id="rUser" placeholder="Buat NIS / Username, cth: admin2"><input id="rPass" type="password" placeholder="Buat Password"><input id="rPass2" type="password" placeholder="Ulangi Password">
+<span class="label">Nama Lengkap Kamu</span><input id="rNama" placeholder="Contoh: Ahmad Santoso">
+<span class="label">Buat NIS / Username</span><input id="rUser" placeholder="Contoh: admin2">
+<span class="label">Buat Password</span><input id="rPass" type="password" placeholder="Minimal 4 huruf / angka">
+<span class="label">Ulangi Password</span><input id="rPass2" type="password" placeholder="Ketik password yang sama lagi">
 <button class="btn-navy" id="btnDaftarAdmin">DAFTAR JADI ADMIN →</button>
 <button class="btn-gray" onclick="showLogin()">Sudah Punya Akun? Login →</button></div>
 </div>
 
 <div id="loginPage" class="center hidden">
-<div class="logo-box"><h1>My <span>Al Marhamah</span></h1><p>Halaman Login • Online</p></div>
-<div class="card" style="text-align:left;margin-top:14px"><b>Login - NIS & Password</b><p style="font-size:11px;color:#16a34a">✅ Data tersinkron ke semua HP!</p>
-<div class="role-tabs" style="margin-top:10px">
-<button id="tab-admin" class="active" onclick="pilihRole('admin')">👑 Admin</button>
-<button id="tab-guru" onclick="pilihRole('guru')">👨‍🏫 Guru</button>
-<button id="tab-wali" onclick="pilihRole('wali')">👪 Wali</button>
-</div>
-<input id="u" placeholder="NIS / Username, cth: admin">
-<input id="p" type="password" placeholder="Password">
-<p id="loginError" class="hidden" style="background:#fee2e2;color:#dc2626;padding:10px;border-radius:10px;font-size:13px;font-weight:700;margin-top:8px;text-align:center">⚠️ NIS atau Password Salah!</p>
-<button class="btn-navy" id="btnMasuk">MASUK →</button>
-<button class="btn-gray" onclick="bukaReset()">🔑 Lupa Password? Reset Password →</button>
-<button class="btn-gold" onclick="pakaiAdminDarurat()">⚡ Masuk Pakai Admin Darurat</button>
+<div class="logo-box"><h1>My <span>Al Marhamah</span></h1><p>Silahkan Masuk</p></div>
+<div class="card" style="text-align:left;margin-top:14px">
+<b style="font-size:18px">👋 Halo, Silahkan Login</b>
+<p style="font-size:13px;color:#64748b;margin:6px 0;line-height:1.6">Tidak perlu pilih Admin / Guru / Wali.<br>Cukup isi 2 kolom di bawah ini, sistem akan kenal kamu otomatis!</p>
+<div style="background:#FFFBEA;border:1px solid #FFD700;border-radius:12px;padding:10px;font-size:13px;line-height:1.7;margin-top:8px"><b>💡 Contoh:</b><br>• Kalau kamu <b>Admin</b> → NIS: <b>admin</b> / Password: <b>admin123</b><br>• Kalau kamu <b>Guru / Wali</b> → Pakai NIS & Password yang dikasih Admin</div>
+<span class="label">1️⃣ NIS / Username Kamu</span>
+<input id="u" placeholder="Ketik NIS kamu di sini, contoh: admin">
+<span class="label">2️⃣ Password Kamu</span>
+<input id="p" type="password" placeholder="Ketik password kamu di sini">
+<label style="font-size:13px;color:#64748b"><input type="checkbox" onclick="document.getElementById('p').type=this.checked?'text':'password'" style="width:auto"> 👁️ Lihat Password</label>
+<p id="loginError" class="hidden" style="background:#fee2e2;color:#dc2626;padding:10px;border-radius:10px;font-size:13px;font-weight:700;margin-top:8px;text-align:center">⚠️ NIS atau Password Salah! Coba lagi ya!</p>
+<button class="btn-navy" id="btnMasuk" style="font-size:18px;padding:16px">MASUK →</button>
+<button class="btn-gray" onclick="bukaReset()">🔑 Lupa Password? Klik di sini →</button>
+<p style="font-size:12px;color:#94a3b8;text-align:center;margin-top:10px">Belum punya akun? Hubungi Admin pondok untuk dibuatkan.</p>
 </div>
 </div>
 
 <div id="resetPage" class="center hidden">
 <div class="logo-box"><h1>My <span>Al Marhamah</span></h1><p>Reset Password</p></div>
 <div class="card" style="text-align:left;margin-top:14px">
-<b>🔑 Reset Password</b>
-<input id="resetNIS" placeholder="NIS Kamu" oninput="cekAkunReset()">
+<b>🔑 Lupa Password?</b><p style="font-size:13px;color:#64748b;margin:6px 0">Ketik NIS kamu, nanti kita cek akunmu ada atau tidak.</p>
+<span class="label">NIS Kamu</span><input id="resetNIS" placeholder="Ketik NIS kamu" oninput="cekAkunReset()">
 <p id="cekAkunHasil" style="font-size:13px;font-weight:700;margin:4px 0"></p>
 <div id="resetFormLama" class="hidden">
-<input id="resetOld" type="password" placeholder="Password Lama">
-<input id="resetNew" type="password" placeholder="Password Baru">
-<input id="resetNew2" type="password" placeholder="Ulangi Password Baru">
+<span class="label">Password Lama</span><input id="resetOld" type="password" placeholder="Password yang lama">
+<span class="label">Password Baru</span><input id="resetNew" type="password" placeholder="Buat password baru">
+<span class="label">Ulangi Password Baru</span><input id="resetNew2" type="password" placeholder="Ketik lagi password baru">
 <button class="btn-green" onclick="prosesResetLama()">✅ GANTI PASSWORD →</button>
 </div>
 <div id="resetFormBelum" class="hidden">
 <p style="background:#fee2e2;color:#dc2626;padding:10px;border-radius:10px;font-size:13px;font-weight:700;text-align:center">⚠️ Akun <span id="belumNIS"></span> BELUM TERDAFTAR!</p>
 <button class="btn-navy" onclick="daftarDariReset()">📝 DAFTAR BARU →</button>
 </div>
-<input id="resetKodeAdmin" placeholder="Kode Admin: ALMARHAMAH2026" style="margin-top:12px">
+<span class="label">Kalau tidak ingat password lama, pakai Kode Admin:</span>
+<input id="resetKodeAdmin" placeholder="Kode Admin: ALMARHAMAH2026">
 <button class="btn-gold" onclick="prosesResetAdmin()">🔓 Reset Pakai Kode Admin</button>
 <button class="btn-gray" onclick="document.getElementById('resetPage').classList.add('hidden');showLogin()">← Kembali ke Login</button>
 <p id="resetHasil" style="font-size:13px;font-weight:700;margin-top:8px;text-align:center"></p>
@@ -118,7 +124,7 @@ button{width:100%;padding:13px;border:0;border-radius:12px;font-weight:700;font-
 <div id="app" class="hidden">
 <div class="top no-print"><div><h1>My <span>Al Marhamah</span></h1><p id="welcomeText">Halo</p></div><div class="gear" onclick="showPage('pengaturan')">⚙️</div></div>
 <div id="page-beranda" class="no-print">
-<div class="card"><p style="font-size:12px;color:#16a34a">🟢 <span id="syncStatus2">Tersinkron Online</span> - Admin, Guru, Wali liat data yang sama!</p><div class="stat" style="margin-top:8px"><div><b id="totSantri">0</b><span>Total Santri</span></div><div><b id="totLunas">0</b><span>Lunas SPP</span></div><div><b id="totTunggak">0</b><span>Belum Lunas</span></div></div></div>
+<div class="card"><p style="font-size:12px;color:#16a34a">🟢 <span id="syncStatus2">Tersinkron Online</span> - Semua HP data sama!</p><div class="stat" style="margin-top:8px"><div><b id="totSantri">0</b><span>Total Santri</span></div><div><b id="totLunas">0</b><span>Lunas SPP</span></div><div><b id="totTunggak">0</b><span>Belum Lunas</span></div></div></div>
 <div class="card"><b>📢 Info Hari Ini</b><p style="color:#64748b;font-size:14px;margin-top:6px" id="infoHari">Selamat datang di My Al Marhamah!</p></div>
 <div class="card"><b>⚡ Menu Cepat</b><div class="row"><button class="btn-navy" onclick="showPage('santri')">+ Santri</button><button class="btn-gold" onclick="showPage('pembayaran')">💰 SPP</button></div></div>
 <div class="card"><b>🏠 Beranda Utama</b>
@@ -139,10 +145,10 @@ button{width:100%;padding:13px;border:0;border-radius:12px;font-weight:700;font-
 </div>
 </div>
 <div id="page-santri" class="hidden no-print">
-<div class="card"><b>➕ Daftarkan Santri - Khusus Admin (Sync ke Semua HP!)</b>
+<div class="card"><b>➕ Daftarkan Santri - Khusus Admin</b>
 <input id="sNama" placeholder="Nama Lengkap Santri"><input id="sKelas" placeholder="Kelas / Kamar"><input id="sOrtu" placeholder="Nama Orang Tua"><input id="sHp" placeholder="No HP Orang Tua"><input id="sAlamat" placeholder="Alamat">
 <button class="btn-navy" onclick="tambahSantri()">SIMPAN & SYNC →</button><p id="santriWarn" style="font-size:12px;color:#b45309;margin-top:6px"></p></div>
-<div class="card"><b>📋 Daftar Santri (Sync)</b><input id="cariSantri" placeholder="🔍 Cari..." oninput="render()"><div id="listSantri"></div></div>
+<div class="card"><b>📋 Daftar Santri</b><input id="cariSantri" placeholder="🔍 Cari..." oninput="render()"><div id="listSantri"></div></div>
 </div>
 <div id="page-akademik" class="hidden no-print">
 <div class="card"><b>🎓 Info Akademik</b><select id="nilaiSantri"></select>
@@ -170,7 +176,7 @@ button{width:100%;padding:13px;border:0;border-radius:12px;font-weight:700;font-
 <div id="page-pengaturan" class="hidden no-print">
 <div class="card"><b>⚙️ Pengaturan</b><p style="font-size:12px;color:#64748b">Login sebagai: <span id="loginSebagai"></span><br>🟢 Data tersinkron online ke semua HP!</p>
 <div class="set-row" onclick="bukaResetDariAtur()"><div><b>🔑 Ganti Password Saya</b><span>Ganti password lama ke baru</span></div><i>›</i></div>
-<div class="set-row" onclick="toggleUserForm()"><div><b>👥 Kelola Pengguna</b><span>Hanya Admin - Buat Akun Guru, Wali (Langsung Sync!)</span></div><i>›</i></div>
+<div class="set-row" onclick="toggleUserForm()"><div><b>👥 Kelola Pengguna</b><span>Hanya Admin - Buat Akun Guru, Wali</span></div><i>›</i></div>
 <div id="userForm" class="hidden" style="padding-top:10px">
 <input id="newNama" placeholder="Nama Lengkap"><input id="newUser" placeholder="NIS / Username Baru"><input id="newPass" placeholder="Password Baru - Diatur Admin">
 <select id="newRole"><option value="wali">Wali Santri</option><option value="pengurus">Pengurus</option><option value="guru">Guru</option><option value="admin">Admin</option></select>
@@ -218,7 +224,7 @@ button{width:100%;padding:13px;border:0;border-radius:12px;font-weight:700;font-
 <button class="btn-navy" onclick="document.getElementById('selesaiPage').classList.add('hidden');document.getElementById('mulaiPage').classList.remove('hidden');">🔄 Kembali ke Mulai</button>
 </div>
 
-  <script>
+<script>
 const firebaseConfig = {
   apiKey: "AIzaSyA-pKtnAVofetB7vCCvAmUo7ImoETI6bB0",
   authDomain: "absensi-santri-f1b91.firebaseapp.com",
@@ -231,7 +237,6 @@ const firebaseConfig = {
 var dbRef=null;
 try{
   firebase.initializeApp(firebaseConfig);
-  // FIX: Pakai nama folder yang sama kayak di Firebase kamu!
   dbRef=firebase.database().ref('pondok_darul_marhamah');
   firebase.database().ref('.info/connected').on('value',function(s){
     var el=document.getElementById('syncStatus');
@@ -248,7 +253,7 @@ var nilai=JSON.parse(localStorage.getItem('nilai_v1')||'[]');
 var jadwal=JSON.parse(localStorage.getItem('jadwal_v1')||'[]');
 var pengajuan=JSON.parse(localStorage.getItem('pengajuan_v1')||'[]');
 var infos=JSON.parse(localStorage.getItem('info_v1')||'[]');
-var currentUser=null; var streamCam=null; var loginRole='admin';
+var currentUser=null; var streamCam=null;
 if(!users.some(function(u){return u.username==='admin'})){users.push({id:9999,nama:'Admin Al Marhamah',username:'admin',password:'admin123',role:'admin'});}
 function saveAll(){
   localStorage.setItem('users_v3',JSON.stringify(users));localStorage.setItem('santri_v2',JSON.stringify(santri));localStorage.setItem('spp_v2',JSON.stringify(spp));localStorage.setItem('absen_v1',JSON.stringify(absen));localStorage.setItem('nilai_v1',JSON.stringify(nilai));localStorage.setItem('jadwal_v1',JSON.stringify(jadwal));localStorage.setItem('pengajuan_v1',JSON.stringify(pengajuan));localStorage.setItem('info_v1',JSON.stringify(infos));
@@ -263,13 +268,11 @@ if(dbRef){
     var el=document.getElementById('syncStatus'); if(el) el.innerText='Terhubung ke Server Firebase ✅';
   });
 }
-function isAdmin(){return currentUser && currentUser.role==='admin';}
+  function isAdmin(){return currentUser && currentUser.role==='admin';}
 function isGuruAdmin(){return currentUser && (currentUser.role==='admin'||currentUser.role==='guru');}
 function kodeSantri(s){return 'S'+String(santri.indexOf(s)+1).padStart(3,'0');}
-function pilihRole(r){loginRole=r; ['admin','guru','wali'].forEach(function(x){document.getElementById('tab-'+x).classList.toggle('active',x===r);});}
 function bukaAplikasi(){document.getElementById('mulaiPage').classList.add('hidden'); showLogin();}
-function showLogin(){document.getElementById('registerPage').classList.add('hidden'); document.getElementById('resetPage').classList.add('hidden'); document.getElementById('loginPage').classList.remove('hidden'); pilihRole('admin');}
-function pakaiAdminDarurat(){document.getElementById('u').value='admin'; document.getElementById('p').value='admin123'; pilihRole('admin'); alert('Tinggal klik MASUK!');}
+function showLogin(){document.getElementById('registerPage').classList.add('hidden'); document.getElementById('resetPage').classList.add('hidden'); document.getElementById('loginPage').classList.remove('hidden');}
 function bukaReset(){document.getElementById('loginPage').classList.add('hidden'); document.getElementById('resetPage').classList.remove('hidden'); document.getElementById('resetNIS').value=document.getElementById('u').value; cekAkunReset();}
 function bukaResetDariAtur(){document.getElementById('resetNIS').value=currentUser?currentUser.username:''; document.getElementById('resetPage').classList.remove('hidden'); document.getElementById('app').classList.add('hidden'); cekAkunReset();}
 function cekAkunReset(){
@@ -310,16 +313,14 @@ document.getElementById('btnDaftarAdmin').addEventListener('click',function(){
   if(users.some(function(u){return u.username===user})){alert('Username sudah dipakai!');return;}
   users.push({id:Date.now(),nama:nama,username:user,password:p1,role:'admin'}); saveAll(); alert('Berhasil! Admin '+user+' dibuat & SYNC ke semua HP!'); showLogin();
 });
-    document.getElementById('btnMasuk').addEventListener('click',function(){
+document.getElementById('btnMasuk').addEventListener('click',function(){
   var u=document.getElementById('u').value.trim().toLowerCase(); var p=document.getElementById('p').value; var ketemu=null;
+  if(!u||!p){alert('Isi NIS dan Password dulu ya!'); return;}
   for(var i=0;i<users.length;i++){if(users[i].username===u && users[i].password===p){ketemu=users[i];break;}}
   if(!ketemu){document.getElementById('loginError').classList.remove('hidden'); return;}
   document.getElementById('loginError').classList.add('hidden');
-  if(loginRole==='admin' && ketemu.role!=='admin'){alert('Akun ini bukan Admin!');return;}
-  if(loginRole==='guru' && ketemu.role!=='guru' && ketemu.role!=='admin'){alert('Akun ini bukan Guru!');return;}
-  if(loginRole==='wali' && ketemu.role!=='wali' && ketemu.role!=='pengurus'){alert('Akun ini bukan Wali!');return;}
   currentUser=ketemu; document.getElementById('loginPage').classList.add('hidden'); document.getElementById('app').classList.remove('hidden');
-  document.getElementById('welcomeText').innerText='Halo, '+ketemu.nama+' ('+ketemu.role+') • NIS: '+ketemu.username; document.getElementById('loginSebagai').innerText=ketemu.nama+' - NIS: '+ketemu.username+' ('+ketemu.role+')'; document.getElementById('profilTxt').innerText=ketemu.nama+' • NIS: '+ketemu.username;
+  document.getElementById('welcomeText').innerText='Halo, '+ketemu.nama+' ('+ketemu.role+') • NIS: '+ketemu.username; document.getElementById('loginSebagai').innerText=ketemu.nama+' - NIS: '+ketemu.username+' ('+ketemu.role+')';
   showPage('beranda');
 });
 function logoutTanya(){if(confirm('Logout? Ya = Keluar, Tidak = Kembali ke Beranda')){document.getElementById('app').classList.add('hidden'); document.getElementById('selesaiPage').classList.remove('hidden');}else{showPage('beranda');}}
@@ -345,8 +346,8 @@ function tutupKamera(){if(streamCam){streamCam.getTracks().forEach(function(t){t
 function bayarSPP(){
   var sid=document.getElementById('sppSantri').value; if(!sid){alert('Belum ada santri!');return;}
   spp.push({id:Date.now(),santri_id:Number(sid),jenis:document.getElementById('sppJenis').value,bulan:document.getElementById('sppBulan').value,nominal:Number(document.getElementById('sppNominal').value||0),tanggal:new Date().toLocaleDateString('id-ID')}); saveAll(); render(); alert('Pembayaran tersimpan & SYNC! ✅');
-}
-function hapusSPP(id){if(confirm('Hapus?')){spp=spp.filter(function(s){return s.id!==id}); saveAll(); render();}}
+                          }
+  function hapusSPP(id){if(confirm('Hapus?')){spp=spp.filter(function(s){return s.id!==id}); saveAll(); render();}}
 function tambahNilai(){if(!isGuruAdmin()){alert('Hanya Admin & Guru!');return;} var sid=Number(document.getElementById('nilaiSantri').value); if(!sid){alert('Belum ada santri!');return;} nilai.push({id:Date.now(),santri_id:sid,mapel:document.getElementById('nilaiMapel').value,angka:Number(document.getElementById('nilaiAngka').value||0),tanggal:new Date().toLocaleDateString('id-ID')}); saveAll(); render(); alert('Nilai tersimpan & SYNC!');}
 function hapusNilai(id){if(!isGuruAdmin()){alert('Hanya Admin & Guru!');return;} if(confirm('Hapus nilai?')){nilai=nilai.filter(function(n){return n.id!==id}); saveAll(); render();}}
 function tambahJadwal(){if(!isGuruAdmin()){alert('Hanya Admin & Guru!');return;} var h=document.getElementById('jHari').value.trim(); if(!h){alert('Isi hari!');return;} jadwal.push({id:Date.now(),hari:h,jam:document.getElementById('jJam').value,mapel:document.getElementById('jMapel').value,guru:document.getElementById('jGuru').value,ruang:document.getElementById('jRuang').value}); ['jHari','jJam','jMapel','jGuru','jRuang'].forEach(function(i){document.getElementById(i).value='';}); saveAll(); render(); alert('Jadwal tersimpan & SYNC!');}
