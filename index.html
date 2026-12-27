@@ -1094,6 +1094,8 @@ function render(){
   renderSertif();
   }catch(e){ console.log('render error', e); }
 }
+   try{ render(); }catch(e){ console.log(e); }
+</script>
 <style>
 .absen-edu{background:#F8F3E9;border-radius:20px;padding:16px;font-family:serif;color:#1A1A1A}
 .absen-edu .top{display:flex;justify-content:space-between;align-items:center}
@@ -1107,7 +1109,9 @@ function render(){
 .absen-card img{width:44px;height:44px;border-radius:50%;object-fit:cover}
 .absen-btn{padding:6px 10px;border-radius:20px;border:0;font-weight:700;font-size:12px;cursor:pointer}
 .btn-hadir{background:#D9F2E3;color:#0B6B3A}.btn-izin{background:#FFF0C2;color:#8A6D00}.btn-sakit{background:#FFE3D3;color:#9A3B00}.btn-alfa{background:#FFD6D6;color:#9A0000}
-.absen-btn.aktif{outline:2px solid #111;transform:scale(1.05)}
+.btn-izin{background:#FFF0C2;color:#8A6D00}.btn-sakit{background:#FFE3D3;color:#9A3B00}.btn-alfa{background:#FFD6D6;color:#9A0000}
+.btn-sakit{background:#FFE3D3;color:#9A3B00}.btn-alfa{background:#FFD6D6;color:#9A0000}
+.btn-alfa{background:#FFD6D6;color:#9A0000} .absen-btn.aktif{outline:2px solid #111;transform:scale(1.05)}
 </style>
 
 <script>
@@ -1145,8 +1149,6 @@ function setSemuaHadir(){ santri.forEach(function(s){ absen[s.id+'_'+todayKey()]
 function cariAbsen(q){ q=q.toLowerCase(); document.querySelectorAll('#listAbsenBaru .absen-card').forEach(function(c){ c.style.display = c.innerText.toLowerCase().includes(q)?'flex':'none'; }); }
 // Aktifkan otomatis saat buka menu Absen
 var _oldShow = window.showPage; 
-   </script>
-   try{ render(); }catch(e){ console.log(e); }
 </script>
 </body>
 </html>
