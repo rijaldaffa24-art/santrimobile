@@ -1094,7 +1094,59 @@ function render(){
   renderSertif();
   }catch(e){ console.log('render error', e); }
 }
-try{ render(); }catch(e){ console.log(e); }
+<style>
+.absen-edu{background:#F8F3E9;border-radius:20px;padding:16px;font-family:serif;color:#1A1A1A}
+.absen-edu .top{display:flex;justify-content:space-between;align-items:center}
+.absen-edu .judul{font-size:22px;font-weight:900;letter-spacing:1px}
+.absen-edu .sub{font-size:13px;color:#555}
+.absen-circle{width:110px;height:110px;border-radius:50%;border:10px solid #2E7D5B;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;margin:14px auto}
+.absen-circle b{font-size:26px}
+.absen-circle span{font-size:11px;color:#777}
+.absen-search{width:100%;padding:10px;border-radius:12px;border:1px solid #ddd;background:#fff}
+.absen-card{display:flex;align-items:center;gap:10px;background:#fff;padding:10px;border-radius:14px;margin-top:10px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.absen-card img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+.absen-btn{padding:6px 10px;border-radius:20px;border:0;font-weight:700;font-size:12px;cursor:pointer}
+.btn-hadir{background:#D9F2E3;color:#0B6B3A}.btn-izin{background:#FFF0C2;color:#8A6D00}.btn-sakit{background:#FFE3D3;color:#9A3B00}.btn-alfa{background:#FFD6D6;color:#9A0000}
+.absen-btn.aktif{outline:2px solid #111;transform:scale(1.05)}
+</style>
+
+<script>
+function renderAbsenBaru(){
+  var el = document.getElementById('viewAbsen') || document.getElementById('pageAbsen') || document.getElementById('absenWrap');
+  if(!el) return alert('Cari viewAbsen dulu, belum ketemu!');
+  var tgl = new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'short',year:'numeric'});
+  var total = santri.length || 1;
+  var hadir = santri.filter(function(s){ return (absen[s.id+'_'+todayKey()]||'Hadir')==='Hadir'; }).length;
+  var persen = Math.round(hadir/total*100);
+  var list = santri.map(function(s){
+    var st = absen[s.id+'_'+todayKey()]||'';
+    return '<div class="absen-card">'
+        + '<img src="'+(s.foto||'https://ui-avatars.com/api/?name='+encodeURIComponent(s.nama))+'">'
+        + '<div style="flex:1"><b>'+s.nama+'</b><br><span style="font-size:12px;color:#888">'+(s.kelas||'')+' • '+(s.rombel||'')+'</span></div>'
+        + '<button class="absen-btn btn-hadir '+(st==='Hadir'?'aktif':'')+'" onclick="setAbsenBaru(\''+s.id+'\',\'Hadir\')">Hadir ✓</button>'
+        + '<button class="absen-btn btn-izin '+(st==='Izin'?'aktif':'')+'" onclick="setAbsenBaru(\''+s.id+'\',\'Izin\')">Izin</button>'
+        + '<button class="absen-btn btn-sakit '+(st==='Sakit'?'aktif':'')+'" onclick="setAbsenBaru(\''+s.id+'\',\'Sakit\')">Sakit</button>'
+        + '<button class="absen-btn btn-alfa '+(st==='Alfa'?'aktif':'')+'" onclick="setAbsenBaru(\''+s.id+'\',\'Alfa\')">Alfa</button>'
+        + '</div>';
+  }).join('');
+ el.innerHTML = '<div class="absen-edu">'
+    + '<div class="top"><div><div style="font-size:12px">🌿 EDU-PRESENSI • Guru Edition</div><div class="judul">PRESENSI GURU</div><div class="sub">Sistem Manajemen Kehadiran Kelas<br>yang Praktis & Akurat</div></div><div style="font-size:22px">🔔</div></div>'
+    + '<div style="text-align:center;margin-top:10px"><b>'+tgl+'</b> • Kelas 10-A, 11-A, 12-A</div>'
+    + '<div class="absen-circle"><span>Kehadiran:</span><b>'+persen+'%</b><span>('+hadir+'/'+total+' Santri)</span></div>'
+    + '<input class="absen-search" placeholder="🔍 Cari Santri..." oninput="cariAbsen(this.value)">'
+    + '<div id="listAbsenBaru">'+list+'</div>'
+    + '<div style="display:flex;gap:10px;margin-top:14px"><button onclick="window.print()" style="flex:1;padding:12px;border-radius:12px;border:0;background:#111;color:#fff;font-weight:700">⬇️ Ekspor PDF</button><button onclick="setSemuaHadir()" style="flex:1;padding:12px;border-radius:12px;border:0;background:#2E7D5B;color:#fff;font-weight:700">✅ Semua Hadir</button></div>'
+    + '<div style="display:flex;gap:10px;margin-top:10px"><div style="flex:1;background:#fff;padding:10px;border-radius:12px">👆 <b>Input Sekali Tap</b><br><span style="font-size:12px">Absen cepat Hadir, Izin, Sakit, Alfa.</span></div><div style="flex:1;background:#fff;padding:10px;border-radius:12px">📊 <b>Rekap Otomatis</b><br><span style="font-size:12px">Laporan harian, mingguan, bulanan siap unduh.</span></div><div style="flex:1;background:#fff;padding:10px;border-radius:12px">👨‍👩‍👦 <b>Terhubung Wali</b><br><span style="font-size:12px">Notifikasi otomatis ke HP wali.</span></div></div>'
+    + '<p style="text-align:center;font-size:12px;color:#888;margin-top:12px">Membantu Guru Menghemat Waktu, Fokus pada Edukasi</p></div>';
+}
+function todayKey(){ var d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+function setAbsenBaru(id,status){ absen[id+'_'+todayKey()]=status; saveAll(); renderAbsenBaru(); }
+function setSemuaHadir(){ santri.forEach(function(s){ absen[s.id+'_'+todayKey()]='Hadir'; }); saveAll(); renderAbsenBaru(); }
+function cariAbsen(q){ q=q.toLowerCase(); document.querySelectorAll('#listAbsenBaru .absen-card').forEach(function(c){ c.style.display = c.innerText.toLowerCase().includes(q)?'flex':'none'; }); }
+// Aktifkan otomatis saat buka menu Absen
+var _oldShow = window.showPage; 
+   </script>
+   try{ render(); }catch(e){ console.log(e); }
 </script>
 </body>
 </html>
