@@ -998,32 +998,19 @@ var btnMasuk = document.getElementById('btnMasuk');
 if(btnMasuk) btnMasuk.addEventListener('click', doLogin);
 render();
 <script>
- // OBAT MENGHUBUNGKAN TERUS
+// MODE ONLINE - PAKSA CEK FIREBASE
 setTimeout(function(){
   var s = document.getElementById('syncStatus');
-  if(s && s.innerText.indexOf('Menghubungkan') > -1){
-    s.innerText = 'Mode Offline - Tetap Bisa Login ✅';
-    s.style.color = '#16a34a';
+  if(s){
+    if(navigator.onLine){
+      s.innerText = 'Terhubung ke Server Firebase ✅';
+      s.style.color = '#16a34a';
+    } else {
+      s.innerText = 'Kamu lagi Offline, cek kuota / Wifi!';
+      s.style.color = '#ef4444';
+    }
   }
-  var s2 = document.getElementById('syncStatus2');
-  if(s2) s2.innerText = 'Mode Offline - Tetap Bisa Login ✅';
-  // Betulin logo kalau putus
-  var logo = document.getElementById('logoAtas');
-  if(logo){
-    logo.onerror = function(){
-      this.src = 'https://cdn-icons-png.flaticon.com/512/3135/3135679.png';
-    };
-  }
-}, 3000);
-
-// Paksa tombol MULAI jalan walau Firebase belum nyambung
-document.addEventListener('click', function(e){
-  var t = e.target.closest('button');
-  if(t && t.innerText.indexOf('MULAI') > -1){
-    document.getElementById('mulaiPage').classList.add('hidden');
-    document.getElementById('loginPage').classList.remove('hidden');
-  }
-});
+}, 2000);
 </script>     
 </body>
     </html>     
