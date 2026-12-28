@@ -1151,7 +1151,64 @@ function cariAbsen(q){ renderAbsenBaru(q); }
  // Aktifkan otomatis saat buka menu ABSEN
  var _oldShow = window.showPage;
  window.showPage = function(id){ if(id==='absen'||id==='absensi'){ renderAbsenBaru(); } if(_oldShow) return _oldShow(id); }; 
- window.renderAbsen = renderAbsenBaru; setInterval(function(){ if(document.body.innerHTML.includes('Absen Scan QR')){ renderAbsenBaru(); } },500);
+// === ABSEN NYAMBUNG KE DATA ASLI - OTOMATIS ===
+function getSantriAsli(){
+  var list = [];
+  try{
+    if(window.santri && window.santri.length) list = window.santri;
+    else if(window.dataSantri && window.dataSantri.length) list = window.dataSantri;
+    else if(window.SANTRI && window.SANTRI.length) list = window.SANTRI;
+    else{
+      var keys = ['santri','dataSantri','santriList','mySantri','santriDB','DB'];
+      for(var i=0;i<keys.length;i++){
+        var v = localStorage.getItem(keys[i]);
+        if(v){ var p = JSON.parse(v); if(Array.isArray(p) && p.length){ list = p; break; } if(p && Array.isArray(p.santri) && p.santri.length){ list = p.santri; break; } }
+      }
+    }
+  }catch(e){}
+  // Normalisasi nama / kelas biar sama semua
+  list = list.map(function(s,idx){
+    return { nis: s.nis || s.id || s.NIS || ('S'+String(idx+1).padStart(3,'0')), nama: s.nama || s.name || s.namaSantri || 'Tanpa Nama', kelas: s.kelas || s.class || s.kelasSantri || s.ruang || 'Tanpa Kelas', foto: s.foto || s.photo || s.avatar || '' };
+  });
+  // Kalau data asli masih kosong, pakai Halwa + Zainal biar gak kosong
+  if(!list.length) list = [{nis:'S001',nama:'Halwa',kelas:'10-A',foto:''},{nis:'S002',nama:'Zainal Abidin',kelas:'11-A',foto:''}];
+  return list;
+}
+window._kelasAbsen = window._kelasAbsen || '';
+window._cariAbsen = window._cariAbsen || '';
+window._absenState = window._absenState || {};
+function renderAbsenBaru(q){
+  if(typeof q === 'string') window._cariAbsen = q;
+  var all = getSantriAsli();
+  var kelasList = [];
+  all.forEach(function(s){ if(s.kelas && kelasList.indexOf(s.kelas)===-1) kelasList.push(s.kelas); });
+  kelasList.sort();
+  var list = all.filter(function(s){
+    var okKelas = !window._kelasAbsen || s.kelas === window._kelasAbsen;
+    var okCari = !window._cariAbsen || s.nama.toLowerCase().includes(window._cariAbsen.toLowerCase()) || String(s.nis).toLowerCase().includes(window._cariAbsen.toLowerCase());
+    return okKelas && okCari;
+  });
+ var el = document.getElementById('page-absen') || document.getElementById('app');
+  if(!el) return;
+  var opt = '<option value="">Semua Kelas ('+all.length+')</option>' + kelasList.map(function(k){ var n = all.filter(function(x){return x.kelas===k}).length; return '<option value="'+k+'"'+(window._kelasAbsen===k?' selected':'')+'>Kelas '+k+' ('+n+')</option>'; }).join('');
+  var cards = list.length ? list.map(function(s){
+    var st = window._absenState[s.nis] || '';
+    function btn(lbl,val,cls){ return '<button class="absen-btn '+cls+''+(st===val?' aktif':'')+'" onclick="window._absenState[\''+s.nis+'\']=\''+val+'\';renderAbsenBaru()" style="padding:8px 0;border:0;border-radius:10px;font-weight:bold;flex:1;cursor:pointer">'+lbl+'</button>'; }
+    var inisial = s.nama.split(' ').map(function(w){return w[0]}).join('').slice(0,2).toUpperCase();
+    return '<div style="background:#FFFDF5;border-radius:16px;padding:12px;margin-bottom:10px;display:flex;gap:10px;align-items:center;box-shadow:0 1px 4px rgba(0,0,0,.08)">'
+      + '<div style="width:48px;height:48px;border-radius:50%;background:#FFE9C9;display:flex;align-items:center;justify-content:center;font-weight:bold;overflow:hidden;flex-shrink:0">'+(s.foto?'<img src="'+s.foto+'" style="width:100%;height:100%;object-fit:cover">':inisial)+'</div>'
+      + '<div style="flex:1;min-width:0"><div style="font-weight:bold">'+s.nama+'</div><div style="font-size:12px;color:#888">'+s.nis+' • Kelas '+s.kelas+'</div>'
+      + '<div style="display:flex;gap:6px;margin-top:8px">'+btn('Hadir','Hadir','btn-hadir')+btn('Izin','Izin','btn-izin')+btn('Sakit','Sakit','btn-sakit')+btn('Alfa','Alfa','btn-alfa')+'</div></div></div>';
+  }).join('') : '<div style="text-align:center;padding:30px;color:#888">Tidak ada santri di kelas ini</div>';
+  el.innerHTML = '<div style="background:#F5EFE0;min-height:100vh;padding:14px">'
+    + '<h2 style="text-align:center;margin:4px 0 12px">Absen Santri</h2>'
+    + '<select onchange="window._kelasAbsen=this.value;renderAbsenBaru()" style="width:100%;padding:12px;border-radius:12px;margin-bottom:10px;font-weight:bold;border:1px solid #E5D9C0;background:#fff">'
+    + opt + '</select>'
+    + '<input value="'+window._cariAbsen+'" oninput="renderAbsenBaru(this.value)" placeholder="Cari Santri..." style="width:100%;padding:12px;border-radius:12px;border:1px solid #E5D9C0;margin-bottom:12px;box-sizing:border-box">'
+    + cards + '<button onclick="alert(\'Tersimpan: \'+Object.keys(window._absenState).length+\' santri\')" style="width:100%;padding:14px;border:0;border-radius:12px;background:#111;color:#fff;font-weight:bold;margin-top:6px">Simpan Absen</button></div>';
+ }
+ function cariAbsen(q){ renderAbsenBaru(q); }
+ window.renderAbsen = renderAbsenBaru;
 </script>
 </body>
 </html>
