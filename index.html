@@ -1147,7 +1147,7 @@ function todayKey(){ var d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+
 function setAbsenBaru(id,status){ absen[id+'_'+todayKey()]=status; saveAll(); renderAbsenBaru(); }
 function setSemuaHadir(){ santri.forEach(function(s){ absen[s.id+'_'+todayKey()]='Hadir'; }); saveAll(); renderAbsenBaru(); }
 function cariAbsen(q){ q=q.toLowerCase(); document.querySelectorAll('#listAbsenBaru .absen-card').forEach(function(c){ c.style.display = c.innerText.toLowerCase().includes(q)?'flex':'none'; }); }
- function cariAbsen(q){...}
+function cariAbsen(q){ renderAbsenBaru(q); }
  // Aktifkan otomatis saat buka menu ABSEN
  var _oldShow = window.showPage;
  window.showPage = function(id){ if(id==='absen'||id==='absensi'){ renderAbsenBaru(); } if(_oldShow) return _oldShow(id); }; 
