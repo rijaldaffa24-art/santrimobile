@@ -1151,7 +1151,7 @@ function cariAbsen(q){ q=q.toLowerCase(); document.querySelectorAll('#listAbsenB
  // Aktifkan otomatis saat buka menu ABSEN
  var _oldShow = window.showPage;
  window.showPage = function(id){ if(id==='absen'||id==='absensi'){ renderAbsenBaru(); } if(_oldShow) return _oldShow(id); }; 
- window.renderAbsen = renderAbsenBaru;
+ window.renderAbsen = renderAbsenBaru; setInterval(function(){ if(document.body.innerHTML.includes('Absen Scan QR')){ renderAbsenBaru(); } },500);
 </script>
 </body>
 </html>
