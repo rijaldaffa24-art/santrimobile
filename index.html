@@ -1116,8 +1116,8 @@ function render(){
 
 <script>
 function renderAbsenBaru(){
-  var el = document.getElementById('viewAbsen') || document.getElementById('pageAbsen') || document.getElementById('absenWrap');
-  if(!el) return alert('Cari viewAbsen dulu, belum ketemu!');
+ var el = document.getElementById('page-absen') || document.getElementById('app');
+if(!el) return; 
   var tgl = new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'short',year:'numeric'});
   var total = santri.length || 1;
   var hadir = santri.filter(function(s){ return (absen[s.id+'_'+todayKey()]||'Hadir')==='Hadir'; }).length;
