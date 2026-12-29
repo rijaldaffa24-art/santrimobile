@@ -1212,28 +1212,12 @@ function renderAbsenBaru(q){
 </script>
 </body>
 <script>
-setInterval(function(){
-  try{
-    var sel = document.getElementById('tabSantri');
-    if(!sel || !sel.value) return;
-    var sid = String(sel.value);
-    var list = window.tabungan || [];
-    var saldo = 0;
-    list.forEach(function(t){
-      var ts = String(t.santri || t.sid || t.santriId || '');
-      var s = (window.santri||[]).find(function(x){ return String(x.id)===sid || String(x.kodeSantri)===sid; });
-      var cocok = (ts===sid) || (s && (ts===String(s.id) || ts===String(s.kodeSantri)));
-      if(!cocok) return;
-      var n = Number(t.nominal || 0);
-      var j = String(t.jenis || '').toLowerCase();
-      if(j.indexOf('masuk')>=0 || j.indexOf('nabung')>=0) saldo += n; else saldo -= n;
-    });
-    var txt = 'Rp ' + saldo.toLocaleString('id-ID');
-    ['saldoJajan','saldoTabungan','saldoSantri','saldo','saldoAngka'].forEach(function(id){
-      var e = document.getElementById(id);
-      if(e) e.textContent = txt;
-    });
-  }catch(e){}
-}, 1500);
+setTimeout(function(){
+  var s = 'DATA DI HP KAMU:\n';
+  s += 'tabungan: ' + JSON.stringify(window.tabungan||window.tabunganJajan||'gak ada') .slice(0,300) + '\n';
+  s += 'iuran: ' + JSON.stringify(window.iuran||'gak ada').slice(0,300) + '\n';
+  s += 'keys: ' + Object.keys(window).filter(function(k){return k.toLowerCase().indexOf('tabung')>=0||k.toLowerCase().indexOf('iuran')>=0}).join(',');
+  alert(s);
+}, 3000);
 </script>
 </html>
