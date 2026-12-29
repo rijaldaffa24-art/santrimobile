@@ -1212,7 +1212,6 @@ function renderAbsenBaru(q){
 </script>
 </body>
 <script>
-// FIX SALDO TABUNGAN - hitung ulang tiap 1 detik
 setInterval(function(){
   try{
     var sel = document.getElementById('tabSantri');
@@ -1221,32 +1220,20 @@ setInterval(function(){
     var list = window.tabungan || [];
     var saldo = 0;
     list.forEach(function(t){
-      var ts = String(t.santri || t.sid || t.santriId || t.kodeSantri || '');
-      // cocokin kode S001 ATAU id angka, dua-duanya diterima
-      var santriObj = (window.santri||[]).find(function(s){ return String(s.id)===sid || String(s.kodeSantri)===sid; });
-      var cocok = (ts===sid) || (santriObj && (ts===String(santriObj.id) || ts===String(santriObj.kodeSantri)));
+      var ts = String(t.santri || t.sid || t.santriId || '');
+      var s = (window.santri||[]).find(function(x){ return String(x.id)===sid || String(x.kodeSantri)===sid; });
+      var cocok = (ts===sid) || (s && (ts===String(s.id) || ts===String(s.kodeSantri)));
       if(!cocok) return;
       var n = Number(t.nominal || 0);
-      var j = String(t.jenis || t.tipe || '').toLowerCase();
-      if(j.indexOf('masuk')>=0 || j.indexOf('nabung')>=0 || j.indexOf('in')>=0 || j==='masuk') saldo += n;
-      else saldo -= n;
+      var j = String(t.jenis || '').toLowerCase();
+      if(j.indexOf('masuk')>=0 || j.indexOf('nabung')>=0) saldo += n; else saldo -= n;
     });
-    // cari kotak SISA UANG JAJAN
-    var els = document.querySelectorAll('div, b, span, h2, h3');
-    for(var i=0;i<els.length;i++){
-      if(els[i].textContent && els[i].textContent.indexOf('SISA UANG JAJAN')>=0){
-        var box = els[i].parentElement;
-        var angka = box.querySelector('div');
-        if(angka) angka.textContent = 'Rp ' + saldo.toLocaleString('id-ID');
-        break;
-      }
-    }
-    // coba juga id yang umum
-    ['saldoJajan','saldoTabungan','saldoSantri','saldo'].forEach(function(id){
+    var txt = 'Rp ' + saldo.toLocaleString('id-ID');
+    ['saldoJajan','saldoTabungan','saldoSantri','saldo','saldoAngka'].forEach(function(id){
       var e = document.getElementById(id);
-      if(e) e.textContent = 'Rp ' + saldo.toLocaleString('id-ID');
+      if(e) e.textContent = txt;
     });
   }catch(e){}
-}, 1000);
+}, 1500);
 </script>
 </html>
