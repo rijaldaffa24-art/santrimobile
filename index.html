@@ -1211,4 +1211,42 @@ function renderAbsenBaru(q){
  window.renderAbsen = renderAbsenBaru;
 </script>
 </body>
+<script>
+// FIX SALDO TABUNGAN - hitung ulang tiap 1 detik
+setInterval(function(){
+  try{
+    var sel = document.getElementById('tabSantri');
+    if(!sel || !sel.value) return;
+    var sid = String(sel.value);
+    var list = window.tabungan || [];
+    var saldo = 0;
+    list.forEach(function(t){
+      var ts = String(t.santri || t.sid || t.santriId || t.kodeSantri || '');
+      // cocokin kode S001 ATAU id angka, dua-duanya diterima
+      var santriObj = (window.santri||[]).find(function(s){ return String(s.id)===sid || String(s.kodeSantri)===sid; });
+      var cocok = (ts===sid) || (santriObj && (ts===String(santriObj.id) || ts===String(santriObj.kodeSantri)));
+      if(!cocok) return;
+      var n = Number(t.nominal || 0);
+      var j = String(t.jenis || t.tipe || '').toLowerCase();
+      if(j.indexOf('masuk')>=0 || j.indexOf('nabung')>=0 || j.indexOf('in')>=0 || j==='masuk') saldo += n;
+      else saldo -= n;
+    });
+    // cari kotak SISA UANG JAJAN
+    var els = document.querySelectorAll('div, b, span, h2, h3');
+    for(var i=0;i<els.length;i++){
+      if(els[i].textContent && els[i].textContent.indexOf('SISA UANG JAJAN')>=0){
+        var box = els[i].parentElement;
+        var angka = box.querySelector('div');
+        if(angka) angka.textContent = 'Rp ' + saldo.toLocaleString('id-ID');
+        break;
+      }
+    }
+    // coba juga id yang umum
+    ['saldoJajan','saldoTabungan','saldoSantri','saldo'].forEach(function(id){
+      var e = document.getElementById(id);
+      if(e) e.textContent = 'Rp ' + saldo.toLocaleString('id-ID');
+    });
+  }catch(e){}
+}, 1000);
+</script>
 </html>
